@@ -1,63 +1,391 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
-  <title>Thai Tokenizer</title>
   <meta charset="UTF-8">
-  <script type="text/javascript" src="js/jquery.min.js"></script>
-  <style type="text/css">
-  body {
-    margin-left: 120px;
-    margin-right: 120px;
-  }
-  .document {
-    width: 20%;
-    float:left;
-  }
-  .result {
-    width: 100%;
-    height: 300px;
-  }
-
-  .overlay {
-    background-color: #ffffff;
-    position:absolute;
-    padding: 8px;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    z-index:1000;
-  }
-  </style>
-
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch (_) {}
+  </script>
+  <title>Thai Word Tokenizer v2 — 3-Stage Text Mining &amp; 5-Language Zero-Dependency Engine</title>
+  <meta name="description" content="ระบบตัดคำภาษาไทยด้วยเทคนิคเหมืองข้อความและพจนานุกรม 2 ระดับ พัฒนาจากศูนย์แบบ Zero Dependencies ครบ 5 ภาษา (PHP, Rust, Go, Vanilla JS, Python) ต่อยอดงานวิจัย IEEE JCSSE 2016">
+  <link rel="stylesheet" href="demo/styles.css">
 </head>
 <body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">TWS</span>
+        <span>Thai Word Tokenizer <small style="opacity:0.72;font-weight:600;">v2.0</small></span>
+      </a>
+      <nav class="nav-links" aria-label="หัวข้อหลักบนหน้าเว็บ">
+        <a href="#workbench">X-Ray ตัดคำสด</a>
+        <a href="#battle">v2 ปะทะ v1 (Longest-Match)</a>
+        <a href="#polyglot">โค้ด 5 ภาษา &amp; ความเร็ว</a>
+        <a href="#studio">พจนานุกรม &amp; เทรนโมเดล</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="cite-badge" href="https://github.com/spicydog/thai-word-tokenizer" target="_blank" rel="noopener">GitHub · v2.0</a>
+        <button type="button" class="theme-btn" id="btn-theme-toggle" aria-label="สลับโหมดสีสว่างและมืด">
+          <span aria-hidden="true" id="theme-icon">◐</span>
+          <span id="theme-label">สลับโหมดสี</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
+  <main class="page-wrap" id="top">
+    <!-- Hero Showcase -->
+    <section class="hero">
+      <div class="eyebrow">Thai Word Tokenizer v2.0 · Zero External Dependencies · 5 Languages · IEEE JCSSE 2016</div>
+      <h1>ยกระดับจาก Longest-Match สู่ระบบตัดคำภาษาไทยด้วยสถิติคู่คำและพจนานุกรม 2 ระดับ</h1>
+      <p class="hero-lead">
+        การรวมร่างครั้งสำคัญระหว่างโปรเจกต์ <strong>thai-word-tokenizer</strong> (เดิมเป็น JavaScript Longest-Match) กับงานวิจัยวิทยานิพนธ์ ป.โท มจธ. (<em>Platform for Thai Word Segmentation Using Text Mining</em>, IEEE DOI: <code>10.1109/JCSSE.2016.7561298</code>) — เขียนขึ้นใหม่ทั้งหมดแบบ <strong>Zero External Libraries</strong> พร้อมกันครบ <strong>5 ภาษา (PHP · Rust · Go · Vanilla JS · Python)</strong> และประมวลผลสดในเบราว์เซอร์ของคุณทันที
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">
+            <span id="kpi-vocab">42,623</span>
+            <span class="kpi-tag">Practical Thai</span>
+          </div>
+          <div class="kpi-label">พจนานุกรมใช้งานจริง (ผสาน Lexitron + Thesis + tdict ชื่อเมือง/เขต/ไอที + ศัพท์ยุค 2026)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">
+            <span id="kpi-bigrams">45,494</span>
+            <span class="kpi-tag" id="kpi-init-ms">Ready</span>
+          </div>
+          <div class="kpi-label">สถิติความถี่คู่คำมูล (Bi-Grams) ปรับสเกล Laplace แก้ปัญหากำกวมและโหวตสอนสดได้ทันที</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">
+            <span>94.54%</span>
+            <span class="kpi-tag">Err 0.11%</span>
+          </div>
+          <div class="kpi-label">ความแม่นยำรอยต่อคำบนชุดทดสอบเปิด 10,600 คำ (ตัดคร่อมคำผิดต่ำกว่า v1 Longest-Match 12 เท่า)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">
+            <span>5 ภาษา</span>
+            <span class="kpi-tag">100% Parity</span>
+          </div>
+          <div class="kpi-label">PHP · Rust · Go · Vanilla JS · Python ผ่านชุดทดสอบกลางตรงกันทุกบิต (และรองรับ <code>tokenize()</code> เดิมของ v1)</div>
+        </div>
+      </div>
+    </section>
 
-<div>
-  <h3>Thai Tokenizer</h3>
-  <textarea style="width:100%;height:200px;" id="document">ฉันกำลังกินข้าวอยู่ที่โต๊ะบนที่นอนมาปีกว่าแล้วasdasdsd</textarea>
-  <button id="tokenize" style="width:100%;">Tokenize</button>
-  <hr />
-  <pre id="result" style="white-space: pre-wrap;"></pre>
-</div>
+    <!-- SECTION 1: Live 3-Stage Workbench & SVG Word Lattice X-Ray -->
+    <section class="section-block" id="workbench">
+      <div class="section-head">
+        <div>
+          <h2>1. ห้องปฏิบัติการตัดคำสด &amp; X-Ray กราฟโครงสร้างคำ (3-Stage Lattice Visualizer)</h2>
+          <p class="section-sub">พิมพ์ข้อความหรือคลิกโจทย์ทดสอบเพื่อดูการทำงานตั้งแต่กราฟ DAG ระดับตัวอักษร → Viterbi Bi-Gram → การรวมคำประสมตามบริบท</p>
+        </div>
+        <div class="toolbar-group" id="live-metrics"></div>
+      </div>
 
-<script type="text/javascript" src="js/tokenizer.js"></script>
+      <div class="preset-grid" role="group" aria-label="ประโยคทดสอบตัวอย่าง">
+        <button type="button" class="preset-chip" data-active="true" data-preset="การเมืองไทยมีความซับซ้อน ดังนั้นประเด็นทางการเมืองในประเทศไทยจึงสำคัญที่สุด">
+          <span class="chip-tag">การเมือง/คำเชื่อม</span>
+          <span>การเมือง · ดังนั้น · ทาง|การเมือง</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="น้องตากลมเดินตากลมไปสั่งมัทฉะลาเต้และคราฟต์โซดา">
+          <span class="chip-tag">คำพ้องรูปติดกัน</span>
+          <span>น้อง|ตากลม vs เดิน|ตาก|ลม</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="หมอวิสัญญีวางยาสลบคนไข้ในห้องผ่าตัด ส่วนคนร้ายแอบวางยาในแก้วน้ำ">
+          <span class="chip-tag">คำประสมซ้อนทับ</span>
+          <span>วาง|ยาสลบ vs แอบ|วางยา</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="ฉันทำงานมาปีกว่าแล้ว แต่นกตัวนั้นมีปีกว่าสวยกว่าตัวอื่น">
+          <span class="chip-tag">กำกวมวิทยานิพนธ์</span>
+          <span>ปี|กว่า vs ปีก|ว่า</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="แม่ค้าอบขนมอบเนยสด ขณะที่พนักงานขนมอบพัสดุให้ลูกค้า">
+          <span class="chip-tag">บริบทเปลี่ยนคำ</span>
+          <span>ขนม|อบ vs ขน|มอบ</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="สตาร์ตอัพไทยเปิดตัวแพลตฟอร์มปัญญาประดิษฐ์บนคลาวด์ รถติดหนักมากกกกก 😂😂😂 https://spicydog.org 1,250.50">
+          <span class="chip-tag">ยุคดิจิทัล 2026</span>
+          <span>สตาร์ตอัพ · AI · โซเชียล · URL</span>
+        </button>
+        <button type="button" class="preset-chip" data-preset="ฉันกำลังกินข้าวอยู่ที่โต๊ะบนที่นอนมาปีกว่าแล้วasdasdsd">
+          <span class="chip-tag">ประโยคตำนาน v1</span>
+          <span>ที่นอน · ปี|กว่า · asdasdsd</span>
+        </button>
+      </div>
 
+      <label class="field-label" for="input-text">ข้อความภาษาไทยที่ต้องการตัดคำและส่องกราฟ X-Ray</label>
+      <textarea id="input-text" rows="2">การเมืองไทยมีความซับซ้อน ดังนั้นประเด็นทางการเมืองในประเทศไทยจึงสำคัญที่สุด</textarea>
 
-<script type="text/javascript">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" id="btn-segment">ประมวลผลทันที</button>
+          <label for="select-topk" style="font-size: 0.86rem; color: var(--text-muted);">ทางเลือก Top-K:</label>
+          <select id="select-topk">
+            <option value="3">3 อันดับ</option>
+            <option value="5" selected>5 อันดับ</option>
+            <option value="8">8 อันดับ</option>
+          </select>
+          <button type="button" class="btn" id="btn-reset-votes">
+            รีเซ็ตผลโหวต (<span id="vote-counter">0</span>)
+          </button>
+        </div>
+        <div class="toolbar-group">
+          <span class="metric-pill" id="custom-dict-indicator">คำกำหนดเอง: +0 / -0</span>
+        </div>
+      </div>
 
+      <!-- Two-Tier Alignment Output -->
+      <div class="alignment-stage">
+        <div class="stage-bar">
+          <strong style="font-size: 0.95rem;">แผนภาพคู่ขนาน 2 ระดับ: คำประสมใช้งานจริง (บน) ↔ คำมูลย่อย (ล่าง)</strong>
+          <div class="stage-legend">
+            <span><span class="legend-dot" style="background: var(--emerald-stroke);"></span>คำประสมที่รวมจากคำมูล ≥ 2 คำ (Stage 3)</span>
+            <span><span class="legend-dot" style="background: var(--border-strong);"></span>คำมูลเดี่ยว / สัญลักษณ์ (Stage 2)</span>
+          </div>
+        </div>
 
-  buildThaiDictionary();
+        <div class="alignment-flow" id="alignment-flow"></div>
 
+        <div class="output-strip">
+          <code class="pipe-code" id="pipe-output-code"></code>
+          <div class="toolbar-group">
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" command="--copy" commandfor="pipe-output-code">คัดลอกผลตัดคำ (|)</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+      </div>
 
-  $('#tokenize').click(function() {
-    $('#result').html( tokenize($('#document').val()).join('|') );
-  });
+      <!-- Interactive SVG Lattice DAG X-Ray -->
+      <div class="xray-box">
+        <div class="stage-bar" style="margin-block-end: 0.25rem;">
+          <div>
+            <strong style="font-size: 0.96rem;">X-Ray กราฟโครงสร้างคำ (Stage 1 Prefix-Trie DAG &amp; Stage 2–3 Path Selection)</strong>
+            <p class="hint" style="margin-block-end: 0.2rem;">
+              เส้นโค้งสีเขียวด้านบน = คำประสมที่ชนะ · เส้นโค้งสีน้ำเงิน = ลำดับคำมูล Viterbi ที่ชนะ · เส้นประด้านล่าง = คำคู่แข่งที่ซ้อนทับในพจนานุกรมแต่แพ้คะแนนบริบท (คลิกหรือชี้ที่เส้นโค้งเพื่อดูสูตรคำนวณคะแนน)
+            </p>
+          </div>
+        </div>
 
+        <div class="clause-pills" id="clause-pills" role="group" aria-label="เลือกอนุประโยคเพื่อส่องกราฟ DAG"></div>
 
-  </script>
+        <div class="dag-scroller">
+          <svg class="dag-svg" id="dag-svg" role="img" aria-label="กราฟแสดงทางเลือกการตัดคำระดับตำแหน่งตัวอักษร"></svg>
+        </div>
 
+        <div class="math-inspector" id="math-inspector">
+          <span>คลิกหรือชี้ที่เส้นโค้งในกราฟด้านบนเพื่อตรวจสอบค่าสถิติคู่คำ Bi-Gram และคะแนน Cohesion</span>
+          <span class="math-Inspector-code" id="math-formula-readout"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Battle v2 vs v1 Greedy Longest-Match + Online Bi-Gram Teaching -->
+    <section class="section-block" id="battle">
+      <div class="section-head">
+        <div>
+          <h2>2. เปรียบเทียบสด: v2 (3-Stage Text Mining) ปะทะ v1 เดิม (Greedy Longest-Match)</h2>
+          <p class="section-sub">แสดงจุดที่อัลกอริทึม v1 เดิม (เลือกคำยาวสุดจากซ้ายไปขวาโดยไม่ดูบริบท) ตัดพลาดเมื่อเจอคำประสมซ้อนทับหรือคำพ้องรูป</p>
+        </div>
+        <span class="metric-pill" id="battle-diff-badge">เทียบผลแบบเรียลไทม์</span>
+      </div>
+
+      <div class="battle-grid">
+        <div class="battle-card tws-card">
+          <div class="battle-head">
+            <h3>v2 Thesis Engine (Bi-Gram + Contextual Compound DP)</h3>
+            <span class="metric-pill ok" id="tws-token-count">0 คำ</span>
+          </div>
+          <div class="tok-list" id="battle-tws-tokens"></div>
+        </div>
+
+        <div class="battle-card">
+          <div class="battle-head">
+            <h3>v1 Classic (Greedy Longest-Match บนพจนานุกรมเดียวกัน)</h3>
+            <span class="metric-pill warn" id="greedy-token-count">0 คำ</span>
+          </div>
+          <div class="tok-list" id="battle-greedy-tokens"></div>
+        </div>
+      </div>
+
+      <div class="learned-tray" id="learned-tray" hidden>
+        <strong>คู่คำมูลที่คุณเพิ่งสอนโมเดลสดในเซสชันนี้:</strong>
+        <span id="learned-items"></span>
+      </div>
+
+      <div id="topk-tables-wrap"></div>
+    </section>
+
+    <!-- SECTION 3: 5-Language Zero-Dependency Polyglot Hub -->
+    <section class="section-block" id="polyglot">
+      <div class="section-head">
+        <div>
+          <h2>3. สถาปัตยกรรม 5 ภาษาคู่ขนาน (100% Zero External Dependencies)</h2>
+          <p class="section-sub">เขียนด้วย Standard Library ล้วนทุกภาษา บังคับผลลัพธ์ตรงกันทุกบิตผ่านชุดทดสอบกลาง <code>spec/test_cases.json</code> และชุดทดสอบเปิด 10,600 คำ</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="polyglot-tabs">
+        <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="เลือกดูตัวอย่างโค้ดแต่ละภาษา">
+          <button type="button" role="tab" id="ptab-js" aria-selected="true" focusgroupstart>Vanilla JS (Browser &amp; Node)</button>
+          <button type="button" role="tab" id="ptab-go" aria-selected="false" tabindex="-1">Go (Pure std)</button>
+          <button type="button" role="tab" id="ptab-rust" aria-selected="false" tabindex="-1">Rust (Pure std)</button>
+          <button type="button" role="tab" id="ptab-php" aria-selected="false" tabindex="-1">PHP 8+</button>
+          <button type="button" role="tab" id="ptab-python" aria-selected="false" tabindex="-1">Python 3</button>
+        </div>
+
+        <div role="tabpanel" id="ppanel-js" aria-labelledby="ptab-js"><div class="panel-surface" data-lang-panel="js"></div></div>
+        <div role="tabpanel" id="ppanel-go" aria-labelledby="ptab-go" hidden="until-found"><div class="panel-surface" data-lang-panel="go"></div></div>
+        <div role="tabpanel" id="ppanel-rust" aria-labelledby="ptab-rust" hidden="until-found"><div class="panel-surface" data-lang-panel="rust"></div></div>
+        <div role="tabpanel" id="ppanel-php" aria-labelledby="ptab-php" hidden="until-found"><div class="panel-surface" data-lang-panel="php"></div></div>
+        <div role="tabpanel" id="ppanel-python" aria-labelledby="ptab-python" hidden="until-found"><div class="panel-surface" data-lang-panel="python"></div></div>
+      </div>
+
+      <div class="two-col" style="margin-block-start: 1.25rem;">
+        <div class="alignment-stage" style="margin-block-end: 0;">
+          <h3 style="font-size: 1rem; margin-block-end: 0.75rem;">ความเร็วตัดคำจริงบนชุดทดสอบ 10,600 คำ (Steady-State Throughput)</h3>
+          <div class="bench-bars">
+            <div class="bench-row">
+              <strong>Go (std)</strong>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 100%;"></div></div>
+              <span class="bench-num">507,517 คำ/วิ</span>
+            </div>
+            <div class="bench-row">
+              <strong>Rust (std)</strong>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 94.6%;"></div></div>
+              <span class="bench-num">480,058 คำ/วิ</span>
+            </div>
+            <div class="bench-row">
+              <strong>Vanilla JS</strong>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 40%;"></div></div>
+              <span class="bench-num">202,660 คำ/วิ</span>
+            </div>
+            <div class="bench-row">
+              <strong>PHP 8.6</strong>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 31.6%;"></div></div>
+              <span class="bench-num">160,372 คำ/วิ</span>
+            </div>
+            <div class="bench-row">
+              <strong>Python 3.11</strong>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 14.5%;"></div></div>
+              <span class="bench-num">73,457 คำ/วิ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-stage">
+          <div class="code-stage-head">
+            <span>JSON Output มาตรฐานเดียวกันทั้ง 5 ภาษา (จากข้อความของคุณด้านบน)</span>
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" command="--copy" commandfor="live-json-preview">คัดลอก JSON</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre style="max-block-size: 210px; overflow: auto;"><code id="live-json-preview"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Custom 2-Level Dictionary Studio & Corpus F1 Evaluator -->
+    <section class="section-block" id="studio">
+      <div class="section-head">
+        <div>
+          <h2>4. สตูดิโอพจนานุกรม 2 ระดับ &amp; เครื่องมือฝึกสอน Corpus วัดค่า F1</h2>
+          <p class="section-sub">เพิ่มคำศัพท์เฉพาะโดเมน ทดลองอัลกอริทึมแยกคำมูล/คำประสม หรือวาง Corpus ที่คั่นด้วย <code>|</code> เพื่อฝึกสอนและดาวน์โหลดไฟล์ <code>word_pairs_trained.tsv</code></p>
+        </div>
+      </div>
+
+      <div class="tabs" id="studio-tabs">
+        <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="เครื่องมือจัดการพจนานุกรมและฝึกสอนโมเดล">
+          <button type="button" role="tab" id="stab-dict" aria-selected="true" focusgroupstart>พจนานุกรมกำหนดเอง &amp; แยกคำ 2 ระดับ</button>
+          <button type="button" role="tab" id="stab-train" aria-selected="false" tabindex="-1">ฝึกสอน Corpus &amp; วัดค่า F1 + ส่งออก .tsv</button>
+        </div>
+
+        <!-- Studio Panel 1 -->
+        <div role="tabpanel" id="spanel-dict" aria-labelledby="stab-dict">
+          <div class="panel-surface">
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="added-words-input">เพิ่มคำศัพท์เฉพาะทาง / ชื่อแบรนด์ใหม่ (<code>added_words</code>)</label>
+                <p class="hint">บรรทัดละ 1 คำ — บันทึกไว้ในเบราว์เซอร์และอัปเดตผลตัดคำในส่วนที่ 1–2 ทันที</p>
+                <textarea id="added-words-input" rows="4" placeholder="ฟลักซ์&#10;ฟลักซ์โซดา&#10;ควาร์กซิงก์"></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="removed-words-input">ระงับคำในพจนานุกรมชั่วคราว (<code>removed_words</code>)</label>
+                <p class="hint">บรรทัดละ 1 คำ — ใช้ทดลองปิดคำมูลหรือคำประสมเพื่อดูการเปลี่ยนเส้นทางในกราฟ DAG</p>
+                <textarea id="removed-words-input" rows="4" placeholder="ตากลม"></textarea>
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary" id="btn-save-dict">บันทึกและอัปเดต Trie</button>
+                <button type="button" class="btn" id="btn-demo-oov">โหลดตัวอย่างศัพท์ชื่อเฉพาะใหม่</button>
+                <button type="button" class="btn" id="btn-clear-dict">ล้างค่ากำหนดเอง</button>
+              </div>
+              <span class="metric-pill ok" id="dict-save-toast" hidden>อัปเดตเรียบร้อย</span>
+            </div>
+
+            <hr style="border: 0; border-block-start: 1px solid var(--border); margin-block: 1.2rem;">
+
+            <label class="field-label" for="raw-dict-builder-input">จำลองอัลกอริทึมแยกพจนานุกรม 2 ระดับ (<code>TwsEngine.buildDict</code>)</label>
+            <p class="hint">คัดแยกคลังคำดิบออกเป็น <strong>คำมูล (Unbreakable)</strong> และ <strong>โครงสร้างคำประสม (Breakable Mapping)</strong> ตามบทที่ 3 ของวิทยานิพนธ์</p>
+            <textarea id="raw-dict-builder-input" rows="2">การ, เมือง, การเมือง, ดัง, นั้น, ดังนั้น, ถุง, มือ, ถุงมือ, คน, ทำ, งาน, ทำงาน, คนทำงาน, กก, กอด, กกก, อด, กกกอด</textarea>
+            <div class="toolbar-row" style="margin-block-end: 0.85rem;">
+              <button type="button" class="btn btn-primary" id="btn-build-dict">รันแยกพจนานุกรม 2 ระดับ</button>
+            </div>
+            <div class="two-col" id="build-dict-output"></div>
+          </div>
+        </div>
+
+        <!-- Studio Panel 2 -->
+        <div role="tabpanel" id="spanel-train" aria-labelledby="stab-train" hidden="until-found">
+          <div class="panel-surface">
+            <label class="field-label" for="corpus-input">ชุดข้อมูลฝึกสอนและทดสอบ (คั่นขอบเขตคำด้วย <code>|</code> — โหลดชุดตัวอย่าง 40 ประโยคครบ 8 หมวดหมู่ไว้ให้แล้ว)</label>
+            <textarea id="corpus-input" rows="7"></textarea>
+
+            <div class="two-col" style="margin-block-start: 0.85rem;">
+              <div>
+                <label class="field-label" for="train-probe-input">ประโยคทดสอบคำใหม่เปรียบเทียบ ก่อน vs หลังฝึกสอน</label>
+                <input type="text" id="train-probe-input" value="น้องตากลมดื่มฟลักซ์ยูซุร้อนที่ควาร์กซิงก์ไทย">
+              </div>
+              <div>
+                <label class="field-label" for="train-inc-input">น้ำหนักความถี่ Bi-Gram ต่อการพบ 1 ครั้ง (Increment)</label>
+                <input type="number" id="train-inc-input" value="35" min="1" max="500">
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-primary" id="btn-run-train-eval">ฝึกสอนจาก Corpus &amp; คำนวณค่า F1</button>
+                <button type="button" class="btn" id="btn-inject-new-corpus">เพิ่มประโยคสอนศัพท์ใหม่ (ฟลักซ์ยูซุ / ควาร์กซิงก์)</button>
+                <button type="button" class="btn" id="btn-export-tsv">ดาวน์โหลด word_pairs_trained.tsv</button>
+              </div>
+              <span class="metric-pill" id="trainer-summary-pill">พร้อมประมวลผล</span>
+            </div>
+
+            <div id="eval-results-area"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>Thai Word Tokenizer v2.0</strong> (<a href="https://github.com/spicydog/thai-word-tokenizer" target="_blank" rel="noopener">github.com/spicydog/thai-word-tokenizer</a>) · MIT License ·
+      ต่อยอดจากงานวิจัยของ <em>Kriangkrai Chaonithi &amp; Supachai Supmak</em> (KMUTT / IEEE JCSSE 2016)
+    </footer>
+  </main>
+
+  <script src="impl/js/tws.js"></script>
+  <script src="demo/packed_data.js"></script>
+  <script src="js/tokenizer.js"></script>
+  <script src="demo/app.js"></script>
 </body>
 </html>

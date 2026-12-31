@@ -1,0 +1,45 @@
+name: 5-Language Conformance CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    name: Verify 100% Parity (PHP · Rust · Go · JS · Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Central Conformance & Benchmark Suite
+        run: python3 tools/run_conformance.py
+
+      - name: Run 10,600-Word Practical Thai Benchmark Across All 5 Languages
+        run: python3 tools/evaluate_practical_10k.py
