@@ -1,0 +1,1019 @@
+/**
+ * TWS v2 — Flagship GitHub Pages Interactive Showcase Application
+ * Pure Zero-Dependency Vanilla JavaScript driving:
+ *  - Two-Tier Practical Compound <-> Basic Word Alignment Cards
+ *  - Interactive SVG Character-Position Word Lattice (DAG) & Cohesion X-Ray
+ *  - Live Side-by-Side Battle: TWS v2 vs Classic Greedy Longest-Match
+ *  - Online Bi-Gram Voting & 5-Language Polyglot Code/JSON Explorer
+ *  - Custom Two-Level Dictionary Builder & Corpus Precision/Recall/F1 Trainer
+ */
+(function () {
+  "use strict";
+
+  const STORAGE_ADDED = "tws_v2_added_words";
+  const STORAGE_REMOVED = "tws_v2_removed_words";
+
+  const packed = globalThis.TWS_PACKED_DATA;
+  if (!packed || !globalThis.TWS) {
+    return;
+  }
+
+  // 1. Theme Toggle (Modern Web Guidance two-state override synced with <meta name="color-scheme">)
+  const metaScheme = document.querySelector('meta[name="color-scheme"]');
+  const darkMql = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function getRenderedScheme() {
+    const c = metaScheme.content;
+    if (c === "dark" || c === "light") return c;
+    return darkMql.matches ? "dark" : "light";
+  }
+
+  function syncThemeButtonLabel() {
+    const cur = getRenderedScheme();
+    document.getElementById("theme-icon").textContent = cur === "dark" ? "☀" : "☾";
+    document.getElementById("theme-label").textContent =
+      cur === "dark" ? "โหมดสว่าง" : "โหมดมืด";
+  }
+
+  document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+    const current = getRenderedScheme();
+    const target = current === "dark" ? "light" : "dark";
+    const sys = darkMql.matches ? "dark" : "light";
+    try {
+      if (target === sys) {
+        localStorage.removeItem("color-scheme");
+        metaScheme.content = "light dark";
+      } else {
+        localStorage.setItem("color-scheme", target);
+        metaScheme.content = target;
+      }
+    } catch (_) {
+      metaScheme.content = target;
+    }
+    syncThemeButtonLabel();
+  });
+
+  darkMql.addEventListener("change", syncThemeButtonLabel);
+  window.addEventListener("storage", (e) => {
+    if (e.key === "color-scheme") {
+      metaScheme.content = e.newValue ?? "light dark";
+      syncThemeButtonLabel();
+    }
+  });
+  syncThemeButtonLabel();
+
+  // 2. Accessible Copy Button Handler (Invoker Commands + click fallback + VoiceOver repeat guard)
+  const copyTimers = new WeakMap();
+  let lastCopyAnnouncement = "";
+
+  function legacyCopyFallback(text) {
+    const prev = document.activeElement;
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      return document.execCommand("copy");
+    } finally {
+      ta.remove();
+      if (prev && prev.focus) prev.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopyStatus(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute("data-copied");
+    button.removeAttribute("data-failed");
+    let msg = ok ? "คัดลอกแล้ว" : "คัดลอกไม่สำเร็จ";
+    if (msg === lastCopyAnnouncement) msg += "\u00A0";
+    lastCopyAnnouncement = msg;
+    if (tip) tip.textContent = "";
+    void button.offsetWidth;
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    if (tip) requestAnimationFrame(() => (tip.textContent = msg));
+    copyTimers.set(
+      button,
+      setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        if (tip) tip.textContent = "";
+      }, 1800)
+    );
+  }
+
+  async function executeCopyCommand(button, target) {
+    const text = target.matches("input, textarea")
+      ? target.value
+      : target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopyStatus(button, true);
+    } catch (_) {
+      const ok = legacyCopyFallback(text);
+      reportCopyStatus(button, ok);
+    }
+  }
+
+  if ("CommandEvent" in window) {
+    document.addEventListener(
+      "command",
+      (ev) => {
+        if (ev.command && ev.command.startsWith("--copy")) {
+          executeCopyCommand(ev.source, ev.target);
+        }
+      },
+      true
+    );
+  } else {
+    document.addEventListener("click", (ev) => {
+      if (ev.defaultPrevented) return;
+      const btn = ev.target.closest('button[command^="--copy"]');
+      if (!btn) return;
+      const target = document.getElementById(btn.getAttribute("commandfor"));
+      if (target) executeCopyCommand(btn, target);
+    });
+  }
+
+  // 3. Reusable Accessible Tablist Initializer
+  function wireTabGroup(rootId) {
+    const container = document.getElementById(rootId);
+    if (!container) return;
+    const tabs = Array.from(container.querySelectorAll(':scope > .tablist > [role="tab"]'));
+    const panels = Array.from(container.querySelectorAll(':scope > [role="tabpanel"]'));
+
+    function activate(targetTab, focusIt) {
+      tabs.forEach((tab, idx) => {
+        const active = tab === targetTab;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.toggleAttribute("focusgroupstart", active);
+        tab.tabIndex = active ? 0 : -1;
+        if (active) {
+          panels[idx].removeAttribute("hidden");
+        } else {
+          panels[idx].setAttribute("hidden", "until-found");
+        }
+      });
+      if (focusIt) targetTab.focus();
+      try {
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      } catch (_) {
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activate(tab, false));
+      tab.addEventListener("keydown", (ev) => {
+        if (Object.hasOwn(HTMLElement.prototype, "focusGroup")) return;
+        let next = null;
+        if (ev.key === "ArrowRight") next = (idx + 1) % tabs.length;
+        else if (ev.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === "Home") next = 0;
+        else if (ev.key === "End") next = tabs.length - 1;
+        if (next !== null) {
+          ev.preventDefault();
+          activate(tabs[next], true);
+        }
+      });
+      panels[idx].addEventListener("beforematch", () => activate(tab, false));
+    });
+  }
+
+  wireTabGroup("polyglot-tabs");
+  wireTabGroup("studio-tabs");
+
+  // 4. Initialize TWS v2 Engine from Packed Data
+  const t0Init = performance.now();
+  let engine = new TWS.TwsEngine(packed.unbreakable, packed.breakable, packed.wordPairs);
+  const initMs = (performance.now() - t0Init).toFixed(1);
+
+  const totalVocab = packed.unbreakable.length + engine.compoundToBasic.size;
+  document.getElementById("kpi-vocab").textContent = totalVocab.toLocaleString();
+  document.getElementById("kpi-bigrams").textContent = packed.wordPairs.length.toLocaleString();
+  document.getElementById("kpi-init-ms").textContent = "Trie " + initMs + " ms";
+
+  let voteCounter = 0;
+  const learnedDeltas = new Map();
+  let selectedClauseIdx = 0;
+
+  // Restore saved custom dictionary
+  try {
+    const sa = localStorage.getItem(STORAGE_ADDED);
+    const sr = localStorage.getItem(STORAGE_REMOVED);
+    if (sa) document.getElementById("added-words-input").value = sa;
+    if (sr) document.getElementById("removed-words-input").value = sr;
+  } catch (_) {}
+
+  function getLinesFromTextarea(id) {
+    return (document.getElementById(id).value || "")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  // 5. Interactive SVG Word Lattice (DAG) Renderer
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function renderLatticeSvg(chunkText, options) {
+    const svg = document.getElementById("dag-svg");
+    svg.innerHTML = "";
+    const readout = document.getElementById("math-formula-readout");
+
+    if (!chunkText) {
+      svg.setAttribute("viewBox", "0 0 600 100");
+      svg.setAttribute("height", "100");
+      return;
+    }
+
+    const info = engine.inspectChunk(chunkText, options);
+    const chars = info.chars;
+    const L = chars.length;
+    const cellW = L > 40 ? 26 : 32;
+    const padX = 28;
+    const topBand = 96;
+    const railY = topBand + 26;
+    const bottomBand = 86;
+    const totalW = Math.max(580, padX * 2 + L * cellW);
+    const totalH = railY + 34 + bottomBand;
+
+    svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
+    svg.setAttribute("width", String(totalW));
+    svg.setAttribute("height", String(totalH));
+
+    // Map transition math by start:end for instant tooltip lookup
+    const transMap = new Map();
+    for (const tr of info.transitions) {
+      transMap.set(`${tr.start}:${tr.end}`, tr);
+    }
+
+    function showArcDetail(title, detail) {
+      const box = document.getElementById("math-inspector");
+      box.firstElementChild.textContent = title;
+      readout.textContent = detail;
+    }
+
+    // Character cells & boundary ticks along the rail
+    for (let i = 0; i <= L; i++) {
+      const x = padX + i * cellW;
+      svg.appendChild(
+        svgEl("line", {
+          x1: x,
+          y1: railY - 6,
+          x2: x,
+          y2: railY + 26,
+          stroke: "var(--border)",
+          "stroke-width": 1,
+        })
+      );
+      svg.appendChild(
+        svgEl("circle", {
+          cx: x,
+          cy: railY - 6,
+          r: 2.6,
+          fill: "var(--text-muted)",
+        })
+      );
+      if (i % 5 === 0 || i === L) {
+        const idxTxt = svgEl("text", {
+          x,
+          y: railY + 38,
+          "text-anchor": "middle",
+          fill: "var(--text-muted)",
+          "font-size": "9.5",
+          "font-family": "ui-monospace, SFMono-Regular, monospace",
+        });
+        idxTxt.textContent = String(i);
+        svg.appendChild(idxTxt);
+      }
+      if (i < L) {
+        const rect = svgEl("rect", {
+          x: x + 1.5,
+          y: railY,
+          width: cellW - 3,
+          height: 24,
+          rx: 5,
+          fill: "var(--surface-elev)",
+          stroke: "var(--border)",
+        });
+        svg.appendChild(rect);
+
+        const chTxt = svgEl("text", {
+          x: x + cellW / 2,
+          y: railY + 16.5,
+          "text-anchor": "middle",
+          fill: "var(--text)",
+          "font-size": "13.5",
+          "font-weight": "600",
+        });
+        chTxt.textContent = chars[i];
+        svg.appendChild(chTxt);
+      }
+    }
+
+    // Helper to draw curved Bezier arc above (dir = -1) or below (dir = +1)
+    function drawArc(start, end, dir, heightPx, strokeColor, dashed, labelText, onSelect) {
+      const x1 = padX + start * cellW;
+      const x2 = padX + end * cellW;
+      const yBase = dir < 0 ? railY - 8 : railY + 28;
+      const yPeak = yBase + dir * heightPx;
+      const midX = (x1 + x2) / 2;
+
+      const g = svgEl("g", { class: "dag-arc-group" });
+      const d = `M ${x1} ${yBase} Q ${midX} ${yPeak} ${x2} ${yBase}`;
+      const pathAttrs = {
+        d,
+        fill: "none",
+        stroke: strokeColor,
+        "stroke-width": dashed ? "1.6" : "2.4",
+        opacity: dashed ? "0.72" : "0.96",
+      };
+      if (dashed) pathAttrs["stroke-dasharray"] = "4 3";
+      g.appendChild(svgEl("path", pathAttrs));
+
+      // Label pill at curve apex (y_apex of quadratic bezier at t=0.5 is 0.5*yBase + 0.5*yPeak)
+      const apexY = 0.5 * yBase + 0.5 * yPeak;
+      const pillW = Math.max(26, Array.from(labelText).length * 9.5 + 12);
+      g.appendChild(
+        svgEl("rect", {
+          x: midX - pillW / 2,
+          y: apexY - 9,
+          width: pillW,
+          height: 17,
+          rx: 8.5,
+          fill: "var(--surface)",
+          stroke: strokeColor,
+          "stroke-width": "1.2",
+        })
+      );
+      const lbl = svgEl("text", {
+        x: midX,
+        y: apexY + 3.5,
+        "text-anchor": "middle",
+        fill: strokeColor,
+        "font-size": "10.5",
+        "font-weight": "700",
+      });
+      lbl.textContent = labelText;
+      g.appendChild(lbl);
+
+      g.addEventListener("mouseenter", onSelect);
+      g.addEventListener("click", onSelect);
+      svg.appendChild(g);
+    }
+
+    // A) Upper Band Tier 1: Winning Basic Words (Viterbi Top-1)
+    for (const tr of info.transitions) {
+      const spanLen = tr.end - tr.start;
+      const h = Math.min(54, 24 + spanLen * 4.2);
+      drawArc(tr.start, tr.end, -1, h, "var(--accent)", false, tr.word, () => {
+        showArcDetail(
+          `[Stage 2 คำมูลที่ชนะ] “${tr.prev}” → “${tr.word}” (ตำแหน่ง ${tr.start}..${tr.end})`,
+          `count=${tr.pairCount} / front_total=${tr.frontTotal} | step_score=${tr.stepScore.toLocaleString()}`
+        );
+      });
+    }
+
+    // B) Upper Band Tier 2: Winning Stage 3 Practical Compounds (arching over merged basic tokens!)
+    for (const al of info.alignments) {
+      if (!al.isMerged) continue;
+      const spanLen = al.end - al.start;
+      const h = Math.min(92, 54 + spanLen * 4.5);
+      drawArc(al.start, al.end, -1, h, "var(--emerald-stroke)", false, al.compound, () => {
+        showArcDetail(
+          `[Stage 3 รวมคำประสม] “${al.compound}” ← ${al.basics.join(" + ")}`,
+          `merge_bonus=+${((al.basics.length - 1) * 1000000).toLocaleString()} | pair_cohesion=+${al.cohesion}`
+        );
+      });
+    }
+
+    // C) Lower Band: Rejected Competing Basic Words & Rejected Competing Compounds (up to 18 clearest competitors)
+    const rejectedBasic = info.basicEdges
+      .filter((e) => !e.isWinner && e.end - e.start >= 2)
+      .sort((a, b) => b.end - b.start - (a.end - a.start))
+      .slice(0, 12);
+
+    const rejectedComp = info.compoundArcs
+      .filter((c) => !c.isWinner)
+      .slice(0, 6);
+
+    rejectedBasic.forEach((edge, idx) => {
+      const lane = idx % 3;
+      const h = 28 + lane * 20 + Math.min(18, (edge.end - edge.start) * 2.2);
+      drawArc(edge.start, edge.end, 1, h, "var(--text-muted)", true, edge.word, () => {
+        showArcDetail(
+          `[Stage 1 คำมูลคู่แข่งที่ถูกตัดออก] “${edge.word}” (ตำแหน่ง ${edge.start}..${edge.end})`,
+          "มีอยู่ใน Prefix Trie แต่แพ้คะแนนรวมเส้นทาง Viterbi Bi-Gram"
+        );
+      });
+    });
+
+    rejectedComp.forEach((comp, idx) => {
+      const h = 58 + (idx % 2) * 22;
+      drawArc(comp.start, comp.end, 1, h, "var(--amber-fg)", true, comp.word, () => {
+        showArcDetail(
+          `[Stage 3 คำประสมซ้อนทับที่ไม่ถูกรวม] “${comp.word}” (${comp.basics.join("|")})`,
+          `แพ้คะแนน Contextual Compound DP (cohesion=${comp.cohesion})`
+        );
+      });
+    });
+
+    // Set initial formula summary to first compound or transition
+    const firstMerged = info.alignments.find((a) => a.isMerged);
+    if (firstMerged) {
+      showArcDetail(
+        `ตัวอย่างในอนุประโยคนี้: รวมคำประสม “${firstMerged.compound}” จากคำมูล [${firstMerged.basics.join(" + ")}]`,
+        `DP bonus=+${((firstMerged.basics.length - 1) * 1000000).toLocaleString()} · cohesion=+${firstMerged.cohesion}`
+      );
+    } else if (info.transitions.length > 0) {
+      const t0 = info.transitions[0];
+      showArcDetail(
+        `ตัวอย่างในอนุประโยคนี้: “${t0.prev}” → “${t0.word}”`,
+        `count=${t0.pairCount} / total=${t0.frontTotal} · score=${t0.stepScore.toLocaleString()}`
+      );
+    }
+  }
+
+  // 6. Polyglot 5-Language Live Code Snippets
+  function renderPolyglotPanels(inputText, segResult) {
+    const escaped = inputText.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
+    const snippets = {
+      js: {
+        title: "impl/js/tws.js · Browser & Node.js (0 npm dependencies)",
+        code:
+          `const { TwsEngine } = require("./impl/js/tws.js");\n` +
+          `// หรือบนเว็บ Static / GitHub Pages: new TWS.TwsEngine(TWS_PACKED_DATA...)\n` +
+          `const res = engine.segment("${escaped}", { topK: 5 });\n` +
+          `console.log(res.output);\n` +
+          `// => "${segResult.output}"`,
+      },
+      go: {
+        title: "impl/go/tws.go · Pure Go Standard Library (go.mod has 0 deps)",
+        code:
+          `engine, err := tws.FromDataDir("data")\n` +
+          `if err != nil { log.Fatal(err) }\n` +
+          `res := engine.Segment("${escaped}", 5, nil, nil)\n` +
+          `fmt.Println(res.Output)\n` +
+          `// => "${segResult.output}"`,
+      },
+      rust: {
+        title: "impl/rust/src/lib.rs · Pure Rust std ([dependencies] is empty)",
+        code:
+          `use std::path::Path;\n` +
+          `use tws::TwsEngine;\n\n` +
+          `let engine = TwsEngine::from_data_dir(Path::new("data"))?;\n` +
+          `let res = engine.segment("${escaped}", 5, None, None);\n` +
+          `println!("{}", res.output); // => "${segResult.output}"`,
+      },
+      php: {
+        title: "impl/php/src/TwsEngine.php · Pure PHP 8+ (0 Composer packages)",
+        code:
+          `require_once __DIR__ . '/impl/php/src/TwsEngine.php';\n\n` +
+          `$engine = TwsEngine::fromDataDir(__DIR__ . '/data');\n` +
+          `$res = $engine->segment("${escaped}", topK: 5);\n` +
+          `echo $res['output'];\n` +
+          `// => "${segResult.output}"`,
+      },
+      python: {
+        title: "impl/python/tws/engine.py · Pure Python 3 stdlib (0 pip packages)",
+        code:
+          `from tws.engine import TwsEngine\n\n` +
+          `engine = TwsEngine.from_data_dir("data")\n` +
+          `res = engine.segment("${escaped}", top_k=5)\n` +
+          `print(res["output"])\n` +
+          `# => "${segResult.output}"`,
+      },
+    };
+
+    for (const [lang, meta] of Object.entries(snippets)) {
+      const slot = document.querySelector(`[data-lang-panel="${lang}"]`);
+      if (!slot) continue;
+      const codeId = `poly-code-${lang}`;
+      slot.innerHTML =
+        `<div class="code-stage">` +
+        `<div class="code-stage-head">` +
+        `<span>${meta.title}</span>` +
+        `<span class="copy-wrap">` +
+        `<button type="button" class="copy-button" command="--copy" commandfor="${codeId}">คัดลอกโค้ด</button>` +
+        `<span class="tip" role="status"></span>` +
+        `</span>` +
+        `</div>` +
+        `<pre><code id="${codeId}"></code></pre>` +
+        `</div>`;
+      document.getElementById(codeId).textContent = meta.code;
+    }
+
+    const previewObj = {
+      output: segResult.output,
+      compound_tokens: segResult.compound_tokens,
+      basic_tokens: segResult.basic_tokens,
+      top1_score: segResult.top1_score,
+      top1_oov: segResult.top1_oov,
+    };
+    document.getElementById("live-json-preview").textContent = JSON.stringify(previewObj, null, 2);
+  }
+
+  // 7. Token Span Set Helper for Live Diff Highlighting (TWS v2 vs Greedy)
+  function computeTokenSpans(tokens) {
+    const map = new Set();
+    let pos = 0;
+    for (const t of tokens) {
+      const ln = Array.from(t).length;
+      map.add(`${pos}:${pos + ln}:${t}`);
+      pos += ln;
+    }
+    return map;
+  }
+
+  // 8. Master Live Workbench Update
+  function runAllLiveViews() {
+    const text = document.getElementById("input-text").value || "";
+    const topK = Number(document.getElementById("select-topk").value) || 5;
+    const addedWords = getLinesFromTextarea("added-words-input");
+    const removedWords = getLinesFromTextarea("removed-words-input");
+    const opts = { topK, addedWords, removedWords };
+
+    document.getElementById("custom-dict-indicator").textContent =
+      `คำกำหนดเอง: +${addedWords.length} / -${removedWords.length}`;
+
+    const t0 = performance.now();
+    const res = engine.segment(text, opts);
+    const segMs = (performance.now() - t0).toFixed(2);
+
+    // Live Metrics Pills
+    const metricsEl = document.getElementById("live-metrics");
+    metricsEl.innerHTML = "";
+    const pTime = document.createElement("span");
+    pTime.className = "metric-pill";
+    pTime.innerHTML = `เวลาตัดคำ: <strong>${segMs} ms</strong>`;
+
+    const pWords = document.createElement("span");
+    pWords.className = "metric-pill";
+    pWords.innerHTML = `คำประสม: <strong>${res.compound_tokens.length}</strong> · คำมูล: <strong>${res.basic_tokens.length}</strong>`;
+
+    const pOov = document.createElement("span");
+    pOov.className = res.top1_oov > 0 ? "metric-pill warn" : "metric-pill ok";
+    pOov.textContent = res.top1_oov > 0 ? `OOV: ${res.top1_oov} คำ` : "OOV: 0 (ครบทุกคำ)";
+    metricsEl.append(pTime, pWords, pOov);
+
+    // Render Two-Tier Alignment Flow across all sentences
+    const alignFlow = document.getElementById("alignment-flow");
+    alignFlow.innerHTML = "";
+    res.sentences.forEach((sent, sIdx) => {
+      if (sIdx > 0) {
+        const sp = document.createElement("div");
+        sp.className = "align-card is-space";
+        sp.textContent = "␣";
+        sp.title = "เว้นวรรคระหว่างอนุประโยค";
+        alignFlow.appendChild(sp);
+      }
+      const inspect = engine.inspectChunk(sent.text, opts);
+      for (const al of inspect.alignments) {
+        const card = document.createElement("div");
+        card.className = al.isMerged ? "align-card is-compound" : "align-card";
+        const top = document.createElement("div");
+        top.className = "align-top";
+        top.textContent = al.compound;
+
+        const sub = document.createElement("div");
+        sub.className = "align-sub";
+        sub.textContent = al.isMerged ? al.basics.join(" · ") : "คำมูล";
+
+        card.append(top, sub);
+        alignFlow.appendChild(card);
+      }
+    });
+
+    document.getElementById("pipe-output-code").textContent = res.output || "";
+
+    // Clause Pills & SVG DAG X-Ray
+    const pillsEl = document.getElementById("clause-pills");
+    pillsEl.innerHTML = "";
+    if (selectedClauseIdx >= res.sentences.length) {
+      selectedClauseIdx = 0;
+    }
+    if (res.sentences.length > 1) {
+      res.sentences.forEach((sent, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "clause-btn";
+        b.setAttribute("aria-pressed", idx === selectedClauseIdx ? "true" : "false");
+        b.textContent = `อนุประโยค ${idx + 1}: “${sent.text.slice(0, 28)}${sent.text.length > 28 ? "…" : ""}”`;
+        b.addEventListener("click", () => {
+          selectedClauseIdx = idx;
+          runAllLiveViews();
+        });
+        pillsEl.appendChild(b);
+      });
+    }
+
+    const activeChunk = res.sentences[selectedClauseIdx]
+      ? res.sentences[selectedClauseIdx].text
+      : "";
+    renderLatticeSvg(activeChunk, opts);
+
+    // Section 2: Battle vs Greedy Longest-Match
+    const greedyRes = engine.greedySegment(text, opts);
+    const twsSpanSet = computeTokenSpans(res.compound_tokens);
+    const greedySpanSet = computeTokenSpans(greedyRes.tokens);
+
+    const twsListEl = document.getElementById("battle-tws-tokens");
+    const greedyListEl = document.getElementById("battle-greedy-tokens");
+    twsListEl.innerHTML = "";
+    greedyListEl.innerHTML = "";
+
+    let diffCount = 0;
+    let posT = 0;
+    for (const tok of res.compound_tokens) {
+      const ln = Array.from(tok).length;
+      const key = `${posT}:${posT + ln}:${tok}`;
+      posT += ln;
+      const span = document.createElement("span");
+      const differs = !greedySpanSet.has(key);
+      if (differs) diffCount++;
+      span.className = differs ? "btok diff-win" : "btok";
+      span.textContent = tok;
+      twsListEl.appendChild(span);
+    }
+
+    let posG = 0;
+    for (const tok of greedyRes.tokens) {
+      const ln = Array.from(tok).length;
+      const key = `${posG}:${posG + ln}:${tok}`;
+      posG += ln;
+      const span = document.createElement("span");
+      span.className = !twsSpanSet.has(key) ? "btok diff-greedy" : "btok";
+      span.textContent = tok;
+      greedyListEl.appendChild(span);
+    }
+
+    document.getElementById("tws-token-count").textContent = `${res.compound_tokens.length} คำ`;
+    document.getElementById("greedy-token-count").textContent = `${greedyRes.tokens.length} คำ`;
+
+    const diffBadge = document.getElementById("battle-diff-badge");
+    if (diffCount > 0) {
+      diffBadge.className = "metric-pill ok";
+      diffBadge.textContent = `TWS v2 แก้จุดกำกวมต่างจาก Longest-Match ${diffCount} ตำแหน่ง`;
+    } else {
+      diffBadge.className = "metric-pill";
+      diffBadge.textContent = "ประโยคนี้ทั้งสองวิธีตัดตรงกัน";
+    }
+
+    // Render Top-K Candidate Tables with Visual Score Meter & Online Bi-Gram Voting
+    const topkWrap = document.getElementById("topk-tables-wrap");
+    topkWrap.innerHTML = "";
+    res.sentences.forEach((sent, sIdx) => {
+      if (!sent.candidates || sent.candidates.length === 0) return;
+      const capId = `tk-cap-${sIdx}`;
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrapper";
+      if (sIdx > 0) wrapper.style.marginBlockStart = "0.9rem";
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-labelledby", capId);
+
+      const table = document.createElement("table");
+      table.className = "cand-table";
+      const cap = document.createElement("caption");
+      cap.id = capId;
+      cap.textContent = `จัดอันดับ Top-${topK} เส้นทาง Viterbi Bi-Gram (อนุประโยคที่ ${sIdx + 1}: “${sent.text}”)`;
+      table.appendChild(cap);
+
+      const thead = document.createElement("thead");
+      thead.innerHTML =
+        `<tr>` +
+        `<th scope="col">อันดับ</th>` +
+        `<th scope="col">ผลลัพธ์คำประสม</th>` +
+        `<th scope="col">ลำดับคำมูล (Basic Lattice)</th>` +
+        `<th scope="col">คะแนน Log-Score</th>` +
+        `<th scope="col">OOV</th>` +
+        `<th scope="col">สอนโมเดลสด (Online Learning)</th>` +
+        `</tr>`;
+      table.appendChild(thead);
+
+      const scores = sent.candidates.map((c) => c.score);
+      const maxS = Math.max(...scores);
+      const minS = Math.min(...scores);
+      const spanS = Math.max(1, maxS - minS);
+
+      const tbody = document.createElement("tbody");
+      sent.candidates.forEach((cand, cIdx) => {
+        const tr = document.createElement("tr");
+
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = cIdx === 0 ? "#1 (ชนะ)" : `#${cIdx + 1}`;
+
+        const tdOut = document.createElement("td");
+        tdOut.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
+        tdOut.textContent = cand.output;
+
+        const tdBas = document.createElement("td");
+        tdBas.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
+        tdBas.textContent = cand.basic.join(" · ");
+
+        const pct = sent.candidates.length === 1
+          ? 100
+          : Math.round(22 + 78 * ((cand.score - minS) / spanS));
+        const tdScore = document.createElement("td");
+        tdScore.innerHTML =
+          `<div class="score-meter">` +
+          `<div class="score-bar-bg"><div class="score-bar-fg" style="inline-size:${pct}%"></div></div>` +
+          `<span style="font-family:ui-monospace,monospace;">${cand.score.toLocaleString()}</span>` +
+          `</div>`;
+
+        const tdOov = document.createElement("td");
+        tdOov.textContent = String(cand.oov_count);
+
+        const tdVote = document.createElement("td");
+        const vBtn = document.createElement("button");
+        vBtn.type = "button";
+        vBtn.className = "btn";
+        vBtn.style.minBlockSize = "28px";
+        vBtn.style.padding = "0.25rem 0.65rem";
+        vBtn.style.fontSize = "0.8rem";
+        vBtn.textContent = "โหวตสอนคู่นี้ (+15)";
+        vBtn.disabled = cand.basic.length < 2;
+        vBtn.addEventListener("click", () => {
+          engine.learnFeedbackInPlace(cand.basic, 15);
+          voteCounter++;
+          document.getElementById("vote-counter").textContent = String(voteCounter);
+          for (let i = 0; i < cand.basic.length - 1; i++) {
+            const pk = `${cand.basic[i]} → ${cand.basic[i + 1]}`;
+            learnedDeltas.set(pk, (learnedDeltas.get(pk) || 0) + 15);
+          }
+          const tray = document.getElementById("learned-tray");
+          tray.hidden = false;
+          document.getElementById("learned-items").textContent = Array.from(
+            learnedDeltas.entries()
+          )
+            .slice(-8)
+            .map(([k, v]) => `${k} (+${v})`)
+            .join("  ·  ");
+          runAllLiveViews();
+        });
+        tdVote.appendChild(vBtn);
+
+        tr.append(th, tdOut, tdBas, tdScore, tdOov, tdVote);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      wrapper.appendChild(table);
+      topkWrap.appendChild(wrapper);
+    });
+
+    // Section 3: Update 5-language snippets & JSON preview
+    renderPolyglotPanels(text, res);
+  }
+
+  // Wire Workbench Preset Chips & Inputs
+  const presetChips = Array.from(document.querySelectorAll(".preset-chip"));
+  presetChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      presetChips.forEach((c) => c.removeAttribute("data-active"));
+      chip.setAttribute("data-active", "true");
+      selectedClauseIdx = 0;
+      document.getElementById("input-text").value = chip.getAttribute("data-preset");
+      runAllLiveViews();
+    });
+  });
+
+  document.getElementById("btn-segment").addEventListener("click", runAllLiveViews);
+  document.getElementById("input-text").addEventListener("input", () => {
+    presetChips.forEach((c) => c.removeAttribute("data-active"));
+    runAllLiveViews();
+  });
+  document.getElementById("select-topk").addEventListener("change", runAllLiveViews);
+
+  document.getElementById("btn-reset-votes").addEventListener("click", () => {
+    engine = new TWS.TwsEngine(packed.unbreakable, packed.breakable, packed.wordPairs);
+    voteCounter = 0;
+    learnedDeltas.clear();
+    document.getElementById("vote-counter").textContent = "0";
+    document.getElementById("learned-tray").hidden = true;
+    runAllLiveViews();
+  });
+
+  // 9. Section 4: Custom Dictionary Studio & Two-Level Builder
+  function persistCustomDict() {
+    try {
+      localStorage.setItem(STORAGE_ADDED, document.getElementById("added-words-input").value);
+      localStorage.setItem(STORAGE_REMOVED, document.getElementById("removed-words-input").value);
+    } catch (_) {}
+    const toast = document.getElementById("dict-save-toast");
+    toast.hidden = false;
+    setTimeout(() => (toast.hidden = true), 2000);
+    runAllLiveViews();
+  }
+
+  document.getElementById("btn-save-dict").addEventListener("click", persistCustomDict);
+  document.getElementById("btn-demo-oov").addEventListener("click", () => {
+    document.getElementById("added-words-input").value = "ฟลักซ์\nฟลักซ์โซดา\nควาร์กซิงก์\nฟลักซ์ยูซุ";
+    document.getElementById("removed-words-input").value = "";
+    persistCustomDict();
+  });
+  document.getElementById("btn-clear-dict").addEventListener("click", () => {
+    document.getElementById("added-words-input").value = "";
+    document.getElementById("removed-words-input").value = "";
+    persistCustomDict();
+  });
+
+  function renderTwoLevelDictBuilder() {
+    const raw = document.getElementById("raw-dict-builder-input").value || "";
+    const words = raw
+      .split(/[\n,]+/)
+      .map((w) => w.trim())
+      .filter(Boolean);
+    const built = TWS.TwsEngine.buildDict(words);
+    const out = document.getElementById("build-dict-output");
+    out.innerHTML = "";
+
+    const uCard = document.createElement("div");
+    uCard.className = "battle-card";
+    uCard.innerHTML = `<div class="battle-head"><h3>คำมูล (Unbreakable: ${built.unbreakable.length})</h3></div>`;
+    const uList = document.createElement("div");
+    uList.className = "tok-list";
+    for (const w of built.unbreakable) {
+      const s = document.createElement("span");
+      s.className = "btok";
+      s.textContent = w;
+      uList.appendChild(s);
+    }
+    uCard.appendChild(uList);
+
+    const bCard = document.createElement("div");
+    bCard.className = "battle-card tws-card";
+    bCard.innerHTML = `<div class="battle-head"><h3>กฎคำประสม (Breakable: ${built.breakable.length})</h3></div>`;
+    const bList = document.createElement("div");
+    bList.className = "tok-list";
+    for (const rule of built.breakable) {
+      const s = document.createElement("span");
+      s.className = "btok diff-win";
+      s.style.fontFamily = "ui-monospace, SFMono-Regular, monospace";
+      s.style.fontSize = "0.84rem";
+      s.textContent = rule;
+      bList.appendChild(s);
+    }
+    bCard.appendChild(bList);
+
+    out.append(uCard, bCard);
+  }
+
+  document.getElementById("btn-build-dict").addEventListener("click", renderTwoLevelDictBuilder);
+
+  // 10. Section 4 Tab 2: Corpus Trainer & Exact Character-Span F1 Evaluator
+  document.getElementById("corpus-input").value = packed.sampleCorpus.join("\n");
+
+  function calcF1(ev) {
+    const p = ev.pred_spans > 0 ? ev.correct_spans / ev.pred_spans : 0;
+    const r = ev.gold_spans > 0 ? ev.correct_spans / ev.gold_spans : 0;
+    const f1 = p + r > 0 ? (2 * p * r) / (p + r) : 0;
+    return { p, r, f1 };
+  }
+
+  function fmtPct(v) {
+    return (v * 100).toFixed(2) + "%";
+  }
+
+  function runCorpusTrainerAndEval() {
+    const lines = getLinesFromTextarea("corpus-input");
+    const inc = Math.max(1, Number(document.getElementById("train-inc-input").value) || 35);
+    const probe = document.getElementById("train-probe-input").value || "";
+
+    const baseEv = engine.evaluate(lines);
+    const baseM = calcF1(baseEv);
+    const beforeProbe = engine.segment(probe, { topK: 2 });
+    const afterProbe = engine.trainAndSegment(lines, inc, probe, 2);
+
+    const trainedPairs = new Map();
+    for (const [fw, rm] of engine.pairCount.entries()) {
+      trainedPairs.set(fw, new Map(rm));
+    }
+    const newWords = [];
+    const newSet = new Set();
+    for (const line of lines) {
+      for (const clause of line.split(/\s+/).filter(Boolean)) {
+        const toks = clause.replace(/^\|+|\|+$/g, "").split("|").filter(Boolean);
+        const exp = [];
+        for (const t of toks) {
+          if (engine.compoundToBasic.has(t)) {
+            exp.push(...engine.compoundToBasic.get(t));
+          } else {
+            exp.push(t);
+            if (!engine.baseUnbreakableSet.has(t) && Array.from(t).length >= 2 && !newSet.has(t)) {
+              newSet.add(t);
+              newWords.push(t);
+            }
+          }
+        }
+        for (let i = 0; i < exp.length - 1; i++) {
+          let inner = trainedPairs.get(exp[i]);
+          if (!inner) {
+            inner = new Map();
+            trainedPairs.set(exp[i], inner);
+          }
+          inner.set(exp[i + 1], (inner.get(exp[i + 1]) || 0) + inc);
+        }
+      }
+    }
+
+    const pairRows = [];
+    for (const [fw, rm] of trainedPairs.entries()) {
+      for (const [rw, cnt] of rm.entries()) {
+        pairRows.push([fw, rw, cnt]);
+      }
+    }
+    const trainedEng = new TWS.TwsEngine(
+      packed.unbreakable.concat(newWords),
+      packed.breakable,
+      pairRows
+    );
+    const afterEv = trainedEng.evaluate(lines);
+    const afterM = calcF1(afterEv);
+
+    const area = document.getElementById("eval-results-area");
+    area.innerHTML = "";
+
+    const grid = document.createElement("div");
+    grid.className = "battle-grid";
+
+    const cBefore = document.createElement("div");
+    cBefore.className = "battle-card";
+    cBefore.innerHTML =
+      `<div class="battle-head"><h3>ก่อนฝึกสอน (Base Model)</h3><span class="metric-pill">OOV: ${beforeProbe.top1_oov}</span></div>` +
+      `<code class="pipe-code"></code>`;
+    cBefore.querySelector("code").textContent = beforeProbe.output;
+
+    const cAfter = document.createElement("div");
+    cAfter.className = "battle-card tws-card";
+    cAfter.innerHTML =
+      `<div class="battle-head"><h3>หลังฝึกสอน Corpus (+${newWords.length} คำใหม่)</h3><span class="metric-pill ok">OOV: ${afterProbe.top1_oov}</span></div>` +
+      `<code class="pipe-code"></code>`;
+    cAfter.querySelector("code").textContent = afterProbe.output;
+
+    grid.append(cBefore, cAfter);
+    area.appendChild(grid);
+
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrapper";
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-labelledby", "eval-cap");
+    wrap.innerHTML =
+      `<table class="eval-table">` +
+      `<caption id="eval-cap">ผลประเมินความแม่นยำ Exact Character-Span บน Corpus ${lines.length} ประโยค</caption>` +
+      `<thead><tr>` +
+      `<th scope="col">โมเดล</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-Score</th><th scope="col">Correct / Pred / Gold Spans</th>` +
+      `</tr></thead>` +
+      `<tbody>` +
+      `<tr><th scope="row">Base Practical Model</th><td>${fmtPct(baseM.p)}</td><td>${fmtPct(baseM.r)}</td><td><strong>${fmtPct(baseM.f1)}</strong></td><td>${baseEv.correct_spans} / ${baseEv.pred_spans} / ${baseEv.gold_spans}</td></tr>` +
+      `<tr><th scope="row">หลังฝึกสอน Corpus (+Increment ${inc})</th><td>${fmtPct(afterM.p)}</td><td>${fmtPct(afterM.r)}</td><td><strong>${fmtPct(afterM.f1)}</strong></td><td>${afterEv.correct_spans} / ${afterEv.pred_spans} / ${afterEv.gold_spans}</td></tr>` +
+      `</tbody></table>`;
+    area.appendChild(wrap);
+
+    globalThis.__latestTrainedPairRows = pairRows;
+    document.getElementById("trainer-summary-pill").textContent =
+      `เรียนรู้คำใหม่ +${newWords.length} คำ · รวม ${pairRows.length.toLocaleString()} คู่คำ`;
+  }
+
+  document.getElementById("btn-run-train-eval").addEventListener("click", runCorpusTrainerAndEval);
+  document.getElementById("btn-inject-new-corpus").addEventListener("click", () => {
+    const el = document.getElementById("corpus-input");
+    const extra = [
+      "น้อง|ตา|กลม|ดื่ม|ฟลักซ์ยูซุ|ร้อน|ทุก|เช้า",
+      "ทีม|วิศวกร|ทำงาน|ที่|ควาร์กซิงก์|ไทย",
+    ].join("\n");
+    el.value = el.value.trim() + "\n" + extra;
+    runCorpusTrainerAndEval();
+  });
+
+  document.getElementById("btn-export-tsv").addEventListener("click", () => {
+    if (!globalThis.__latestTrainedPairRows) runCorpusTrainerAndEval();
+    const rows = (globalThis.__latestTrainedPairRows || []).slice();
+    rows.sort((a, b) => TWS.compareCodepoints(a[0], b[0]) || TWS.compareCodepoints(a[1], b[1]));
+    const tsv = rows.map((r) => `${r[0]}\t${r[1]}\t${r[2]}`).join("\n") + "\n";
+    const blob = new Blob([tsv], { type: "text/tab-separated-values;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "word_pairs_trained.tsv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Initial Render
+  runAllLiveViews();
+  renderTwoLevelDictBuilder();
+  runCorpusTrainerAndEval();
+})();

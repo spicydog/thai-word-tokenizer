@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tws-thai"
+version = "2.0.0"
+description = "TWS v2 — Zero-Dependency Thai Word Segmentation Using Text Mining"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []

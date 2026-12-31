@@ -1,0 +1,18 @@
+{
+  "name": "tws-thai",
+  "version": "2.0.0",
+  "description": "TWS v2 — Zero-Dependency Thai Word Segmentation Using Text Mining (Two-Level Lexicon + Bi-Gram Viterbi + Contextual Compound DP)",
+  "license": "MIT",
+  "main": "tws.js",
+  "bin": {
+    "tws": "./cli.js"
+  },
+  "files": [
+    "tws.js",
+    "cli.js"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

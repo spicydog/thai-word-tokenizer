@@ -1,0 +1,42 @@
+name: Deploy Static Demo to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble Clean Static Site Bundle (_site)
+        run: |
+          mkdir -p _site/impl/js _site/demo _site/js
+          cp index.html .nojekyll _site/
+          cp demo/styles.css demo/app.js demo/packed_data.js _site/demo/
+          cp impl/js/tws.js _site/impl/js/
+          cp js/tokenizer.js _site/js/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Static Site Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

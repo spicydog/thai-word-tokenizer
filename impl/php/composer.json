@@ -1,0 +1,15 @@
+{
+  "name": "spicydog/tws",
+  "description": "TWS v2 — Zero-Dependency Thai Word Segmentation Using Text Mining",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "classmap": [
+      "src/"
+    ]
+  }
+}

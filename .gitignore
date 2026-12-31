@@ -1,0 +1,16 @@
+# Compiled binaries & build outputs
+impl/go/tws
+impl/rust/target/
+
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
