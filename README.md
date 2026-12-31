@@ -7,8 +7,9 @@
 **Thai Word Tokenizer v2.0** (`spicydog/thai-word-tokenizer`) คือการรวมร่างและยกเครื่องใหม่ทั้งหมดจากรุ่น v1 (ซึ่งเดิมเป็นเพียง JavaScript Longest-Match) สู่แพลตฟอร์มตัดคำภาษาไทยด้วยเทคนิคเหมืองข้อความ (**Thai Word Segmentation Using Text Mining**) ที่เขียนขึ้นใหม่จากศูนย์แบบ **100% Zero External Dependencies ("แบบดิบๆ" ไม่พึ่งพาไลบรารี NLP หรือแพ็กเกจภายนอกแม้แต่ตัวเดียว)** พร้อมกันครบ **5 ภาษา (PHP, Rust, Go, Vanilla JS, Python)** โดยบังคับผลลัพธ์ให้ตรงกันทุกบิตผ่านชุดทดสอบกลางชุดเดียว ([`spec/test_cases.json`](spec/test_cases.json))
 
 - **Live Static Demo (GitHub Pages / Cloudflare Pages)**: เปิดใช้งานได้ทันทีผ่าน [`index.html`](index.html) (รองรับทั้ง `https://spicydog.github.io/thai-word-tokenizer/`, `https://thai-word-tokenizer.pages.dev/`, และการดับเบิลคลิกเปิดไฟล์ผ่าน `file://` แบบออฟไลน์)
-- **ที่มางานวิจัย (Academic Heritage)**: พัฒนาต่อยอดจากวิทยานิพนธ์วิศวกรรมศาสตรมหาบัณฑิต มจธ. (KMUTT, 2015) และบทความวิจัย IEEE JCSSE 2016:
-  **Kriangkrai Chaonithi & Supachai Supmak**, *"Platform for Thai Word Segmentation Using Text Mining"*, 13th International Joint Conference on Computer Science and Software Engineering (JCSSE), 2016 (`DOI: 10.1109/JCSSE.2016.7561298`). ดูรายละเอียดการอ้างอิงใน [`CITATION.cff`](CITATION.cff)
+- **ที่มางานวิจัย (Academic Heritage — KMUTT Master's Thesis & IEEE JCSSE 2016)**:
+  - **วิทยานิพนธ์ ป.โท**: นายเกรียงไกร เชาว์นิธิ (*Kriangkrai Chaonithi*), *"การตัดคำภาษาไทยโดยใช้เหมืองข้อมูลของข้อความ (Platform for Thai Word Segmentation Using Text Mining)"*, วิทยาศาสตรมหาบัณฑิต สาขาวิชาวิศวกรรมคอมพิวเตอร์ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (KMUTT), ปีการศึกษา 2558 — อาจารย์ที่ปรึกษา: **ผศ. ดร.สันติธรรม พรหมอ่อน (*Asst. Prof. Dr. Santitham Prom-on*)** ([อ่านวิทยานิพนธ์ฉบับเต็ม PDF](docs/thesis.pdf) · [ดูโปสเตอร์งานวิจัย](docs/ecti_poster.jpg))
+  - **บทความวิจัย IEEE**: **Kriangkrai Chaonithi & Santitham Prom-on**, *"Platform for Thai Word Segmentation Using Text Mining"*, 2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE), IEEE, 2016 (`DOI: 10.1109/JCSSE.2016.7561298`). ดูรายละเอียดการอ้างอิงใน [`CITATION.cff`](CITATION.cff)
 
 ---
 
@@ -60,7 +61,7 @@ thai-word-tokenizer/
 │   └── python/                  # 5. Pure Python 3 (stdlib only) Engine & CLI
 ├── data/                        # ชุดข้อมูลเปิด Practical Thai (MIT License) พร้อมเผยแพร่และฝึกสอนเพิ่ม
 ├── spec/                        # สเปกคณิตศาสตร์กลาง (ALGORITHM_SPEC.md) + ชุดทดสอบกลาง 29 เคส
-├── docs/                        # รายงานผลทดสอบใช้งานจริง 10,600 คำ
+├── docs/                        # วิทยานิพนธ์ฉบับเต็ม (thesis.pdf), โปสเตอร์วิจัย (ecti_poster.jpg) และรายงาน Benchmark 10K คำ
 ├── tools/                       # สคริปต์ Pack ข้อมูล, รัน Conformance 5 ภาษา และวัดผล Benchmark 10K คำ
 └── .github/workflows/           # CI ทดสอบ 5 ภาษาอัตโนมัติ + Deploy ขึ้น GitHub Pages อัตโนมัติ
 ```
@@ -113,11 +114,19 @@ python3 impl/python/cli.py --data-dir data --text "น้องตากลม�
 
 ```bibtex
 @inproceedings{chaonithi2016tws,
-  author    = {Chaonithi, Kriangkrai and Supmak, Supachai},
+  author    = {Chaonithi, Kriangkrai and Prom-on, Santitham},
   title     = {Platform for Thai Word Segmentation Using Text Mining},
   booktitle = {2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE)},
   year      = {2016},
   publisher = {IEEE},
   doi       = {10.1109/JCSSE.2016.7561298}
+}
+
+@mastersthesis{chaonithi2015thesis,
+  author    = {Chaonithi, Kriangkrai},
+  title     = {Platform for Thai Word Segmentation Using Text Mining},
+  school    = {King Mongkut's University of Technology Thonburi (KMUTT)},
+  year      = {2015},
+  note      = {Advisor: Asst. Prof. Dr. Santitham Prom-on}
 }
 ```

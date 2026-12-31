@@ -1,6 +1,8 @@
 /**
- * TWS v2 — Flagship GitHub Pages Interactive Showcase Application
+ * TWS v2.0 — Flagship GitHub Pages Interactive Showcase & Thesis Spotlight Application
  * Pure Zero-Dependency Vanilla JavaScript driving:
+ *  - Adaptive Single-Row Site Navbar (Inline when wide, native Popover when narrow)
+ *  - Native Light-Dismiss <dialog closedby="any"> KMUTT Research Poster Viewer
  *  - Two-Tier Practical Compound <-> Basic Word Alignment Cards
  *  - Interactive SVG Character-Position Word Lattice (DAG) & Cohesion X-Ray
  *  - Live Side-by-Side Battle: TWS v2 vs Classic Greedy Longest-Match
@@ -13,12 +15,150 @@
   const STORAGE_ADDED = "tws_v2_added_words";
   const STORAGE_REMOVED = "tws_v2_removed_words";
 
-  const packed = globalThis.TWS_PACKED_DATA;
-  if (!packed || !globalThis.TWS) {
-    return;
+  // 1. Adaptive Site Navigation (Modern Web Guidance navbar pattern — 0 external libs)
+  const siteHeader = document.getElementById("site-header");
+  const topbarInner = document.getElementById("topbar-inner");
+  const siteMenu = document.getElementById("site-menu");
+  const menuBtn = document.getElementById("btn-site-menu");
+  const hasNativePopover = Object.hasOwn(HTMLElement.prototype, "popover");
+
+  if (siteHeader && topbarInner && siteMenu && menuBtn) {
+    let lastCollapsedWidth = 0;
+
+    function isMenuOpen() {
+      if (hasNativePopover && siteMenu.hasAttribute("popover")) {
+        try {
+          return siteMenu.matches(":popover-open");
+        } catch (_) {}
+      }
+      return siteMenu.classList.contains(":popover-open");
+    }
+
+    function closeMobileMenu() {
+      if (hasNativePopover && siteMenu.hasAttribute("popover")) {
+        try {
+          if (siteMenu.matches(":popover-open")) siteMenu.hidePopover();
+        } catch (_) {}
+      }
+      siteMenu.classList.remove(":popover-open");
+    }
+
+    // Zero-dependency fallback only for older browsers lacking native Popover API
+    if (!hasNativePopover) {
+      menuBtn.addEventListener("click", () => {
+        if (siteHeader.classList.contains("is-wide")) return;
+        siteMenu.classList.toggle(":popover-open");
+      });
+      document.addEventListener("click", (ev) => {
+        if (
+          siteMenu.classList.contains(":popover-open") &&
+          !siteMenu.contains(ev.target) &&
+          !menuBtn.contains(ev.target)
+        ) {
+          closeMobileMenu();
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") closeMobileMenu();
+      });
+    }
+
+    // Close collapsed popover smoothly when selecting an in-page section anchor
+    siteMenu.addEventListener("click", (ev) => {
+      if (ev.target.closest("a") && !siteHeader.classList.contains("is-wide")) {
+        closeMobileMenu();
+      }
+    });
+
+    function syncNavbarLayout(forceMeasure) {
+      const currentlyWide = siteHeader.classList.contains("is-wide");
+      const headerWidth = siteHeader.clientWidth;
+      if (!forceMeasure && !currentlyWide && headerWidth <= lastCollapsedWidth) {
+        return;
+      }
+
+      const wasOpen = !currentlyWide && isMenuOpen();
+      siteHeader.classList.add("is-measuring", "is-wide");
+      siteMenu.removeAttribute("popover");
+
+      const fitsInline = topbarInner.scrollWidth <= topbarInner.clientWidth;
+      if (!fitsInline) {
+        siteHeader.classList.remove("is-wide");
+        siteMenu.setAttribute("popover", "auto");
+        lastCollapsedWidth = headerWidth;
+        if (wasOpen) {
+          if (hasNativePopover) {
+            try {
+              siteMenu.showPopover();
+            } catch (_) {}
+          } else {
+            siteMenu.classList.add(":popover-open");
+          }
+        }
+      } else {
+        lastCollapsedWidth = 0;
+        siteMenu.classList.remove(":popover-open");
+      }
+
+      requestAnimationFrame(() => {
+        siteHeader.classList.remove("is-measuring");
+      });
+    }
+
+    syncNavbarLayout(true);
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => syncNavbarLayout(false));
+      ro.observe(siteHeader);
+    } else {
+      window.addEventListener("resize", () => syncNavbarLayout(true));
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncNavbarLayout(true)).catch(() => {});
+    }
   }
 
-  // 1. Theme Toggle (Modern Web Guidance two-state override synced with <meta name="color-scheme">)
+  // 2. Native Light-Dismiss Poster Modal (<dialog closedby="any"> + Safari fallback)
+  const posterDialog = document.getElementById("poster-dialog");
+  const posterImg = document.getElementById("poster-dialog-img");
+  const zoomBtn = document.getElementById("btn-toggle-poster-zoom");
+
+  if (posterDialog) {
+    function openPosterModal() {
+      if (posterImg) posterImg.classList.remove("is-zoomed");
+      if (zoomBtn) zoomBtn.textContent = "🔍 ซูม 100% (อ่านตัวหนังสือชัด)";
+      posterDialog.showModal();
+    }
+
+    const openBtn1 = document.getElementById("btn-open-poster");
+    const openBtn2 = document.getElementById("btn-poster-preview");
+    if (openBtn1) openBtn1.addEventListener("click", openPosterModal);
+    if (openBtn2) openBtn2.addEventListener("click", openPosterModal);
+
+    if (zoomBtn && posterImg) {
+      zoomBtn.addEventListener("click", () => {
+        const zoomed = posterImg.classList.toggle("is-zoomed");
+        zoomBtn.textContent = zoomed ? "🗕 ย่อพอดีหน้าจอ" : "🔍 ซูม 100% (อ่านตัวหนังสือชัด)";
+      });
+    }
+
+    // Mandatory fallback for browsers without native closedBy support (e.g. Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      posterDialog.addEventListener("click", (event) => {
+        if (event.target !== posterDialog) return;
+        const rect = posterDialog.getBoundingClientRect();
+        const isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isDialogContent) {
+          posterDialog.close();
+        }
+      });
+    }
+  }
+
+  // 3. Theme Toggle (Two-state override synced with <meta name="color-scheme">)
   const metaScheme = document.querySelector('meta[name="color-scheme"]');
   const darkMql = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -54,6 +194,12 @@
   });
 
   darkMql.addEventListener("change", syncThemeButtonLabel);
+  if ("MutationObserver" in window) {
+    new MutationObserver(syncThemeButtonLabel).observe(metaScheme, {
+      attributes: true,
+      attributeFilter: ["content"],
+    });
+  }
   window.addEventListener("storage", (e) => {
     if (e.key === "color-scheme") {
       metaScheme.content = e.newValue ?? "light dark";
@@ -62,7 +208,7 @@
   });
   syncThemeButtonLabel();
 
-  // 2. Accessible Copy Button Handler (Invoker Commands + click fallback + VoiceOver repeat guard)
+  // 4. Accessible Copy Button Handler (Invoker Commands + click fallback)
   const copyTimers = new WeakMap();
   let lastCopyAnnouncement = "";
 
@@ -137,7 +283,7 @@
     });
   }
 
-  // 3. Reusable Accessible Tablist Initializer
+  // 5. Reusable Accessible Tablist Initializer
   function wireTabGroup(rootId) {
     const container = document.getElementById(rootId);
     if (!container) return;
@@ -185,7 +331,12 @@
   wireTabGroup("polyglot-tabs");
   wireTabGroup("studio-tabs");
 
-  // 4. Initialize TWS v2 Engine from Packed Data
+  // 6. Initialize TWS v2 Engine from Packed Data
+  const packed = globalThis.TWS_PACKED_DATA;
+  if (!packed || !globalThis.TWS) {
+    return;
+  }
+
   const t0Init = performance.now();
   let engine = new TWS.TwsEngine(packed.unbreakable, packed.breakable, packed.wordPairs);
   const initMs = (performance.now() - t0Init).toFixed(1);
@@ -199,7 +350,6 @@
   const learnedDeltas = new Map();
   let selectedClauseIdx = 0;
 
-  // Restore saved custom dictionary
   try {
     const sa = localStorage.getItem(STORAGE_ADDED);
     const sr = localStorage.getItem(STORAGE_REMOVED);
@@ -214,7 +364,7 @@
       .filter(Boolean);
   }
 
-  // 5. Interactive SVG Word Lattice (DAG) Renderer
+  // 7. Interactive SVG Word Lattice (DAG) Renderer (Explicit CSS px dimensions for 1:1 mobile clarity)
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function svgEl(tag, attrs) {
@@ -232,30 +382,29 @@
 
     if (!chunkText) {
       svg.setAttribute("viewBox", "0 0 600 100");
+      svg.setAttribute("width", "600");
       svg.setAttribute("height", "100");
+      svg.style.inlineSize = "600px";
+      svg.style.blockSize = "100px";
       return;
     }
 
     const info = engine.inspectChunk(chunkText, options);
     const chars = info.chars;
     const L = chars.length;
-    const cellW = L > 40 ? 26 : 32;
+    const cellW = L > 40 ? 27 : 32;
     const padX = 28;
     const topBand = 96;
     const railY = topBand + 26;
     const bottomBand = 86;
-    const totalW = Math.max(580, padX * 2 + L * cellW);
+    const totalW = Math.max(540, padX * 2 + L * cellW);
     const totalH = railY + 34 + bottomBand;
 
     svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
     svg.setAttribute("width", String(totalW));
     svg.setAttribute("height", String(totalH));
-
-    // Map transition math by start:end for instant tooltip lookup
-    const transMap = new Map();
-    for (const tr of info.transitions) {
-      transMap.set(`${tr.start}:${tr.end}`, tr);
-    }
+    svg.style.inlineSize = `${totalW}px`;
+    svg.style.blockSize = `${totalH}px`;
 
     function showArcDetail(title, detail) {
       const box = document.getElementById("math-inspector");
@@ -263,7 +412,6 @@
       readout.textContent = detail;
     }
 
-    // Character cells & boundary ticks along the rail
     for (let i = 0; i <= L; i++) {
       const x = padX + i * cellW;
       svg.appendChild(
@@ -321,7 +469,6 @@
       }
     }
 
-    // Helper to draw curved Bezier arc above (dir = -1) or below (dir = +1)
     function drawArc(start, end, dir, heightPx, strokeColor, dashed, labelText, onSelect) {
       const x1 = padX + start * cellW;
       const x2 = padX + end * cellW;
@@ -341,7 +488,6 @@
       if (dashed) pathAttrs["stroke-dasharray"] = "4 3";
       g.appendChild(svgEl("path", pathAttrs));
 
-      // Label pill at curve apex (y_apex of quadratic bezier at t=0.5 is 0.5*yBase + 0.5*yPeak)
       const apexY = 0.5 * yBase + 0.5 * yPeak;
       const pillW = Math.max(26, Array.from(labelText).length * 9.5 + 12);
       g.appendChild(
@@ -372,7 +518,6 @@
       svg.appendChild(g);
     }
 
-    // A) Upper Band Tier 1: Winning Basic Words (Viterbi Top-1)
     for (const tr of info.transitions) {
       const spanLen = tr.end - tr.start;
       const h = Math.min(54, 24 + spanLen * 4.2);
@@ -384,7 +529,6 @@
       });
     }
 
-    // B) Upper Band Tier 2: Winning Stage 3 Practical Compounds (arching over merged basic tokens!)
     for (const al of info.alignments) {
       if (!al.isMerged) continue;
       const spanLen = al.end - al.start;
@@ -397,7 +541,6 @@
       });
     }
 
-    // C) Lower Band: Rejected Competing Basic Words & Rejected Competing Compounds (up to 18 clearest competitors)
     const rejectedBasic = info.basicEdges
       .filter((e) => !e.isWinner && e.end - e.start >= 2)
       .sort((a, b) => b.end - b.start - (a.end - a.start))
@@ -428,7 +571,6 @@
       });
     });
 
-    // Set initial formula summary to first compound or transition
     const firstMerged = info.alignments.find((a) => a.isMerged);
     if (firstMerged) {
       showArcDetail(
@@ -444,7 +586,7 @@
     }
   }
 
-  // 6. Polyglot 5-Language Live Code Snippets
+  // 8. Polyglot 5-Language Live Code Snippets
   function renderPolyglotPanels(inputText, segResult) {
     const escaped = inputText.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
     const snippets = {
@@ -523,7 +665,6 @@
     document.getElementById("live-json-preview").textContent = JSON.stringify(previewObj, null, 2);
   }
 
-  // 7. Token Span Set Helper for Live Diff Highlighting (TWS v2 vs Greedy)
   function computeTokenSpans(tokens) {
     const map = new Set();
     let pos = 0;
@@ -535,7 +676,7 @@
     return map;
   }
 
-  // 8. Master Live Workbench Update
+  // 9. Master Live Workbench Update
   function runAllLiveViews() {
     const text = document.getElementById("input-text").value || "";
     const topK = Number(document.getElementById("select-topk").value) || 5;
@@ -550,7 +691,6 @@
     const res = engine.segment(text, opts);
     const segMs = (performance.now() - t0).toFixed(2);
 
-    // Live Metrics Pills
     const metricsEl = document.getElementById("live-metrics");
     metricsEl.innerHTML = "";
     const pTime = document.createElement("span");
@@ -566,7 +706,6 @@
     pOov.textContent = res.top1_oov > 0 ? `OOV: ${res.top1_oov} คำ` : "OOV: 0 (ครบทุกคำ)";
     metricsEl.append(pTime, pWords, pOov);
 
-    // Render Two-Tier Alignment Flow across all sentences
     const alignFlow = document.getElementById("alignment-flow");
     alignFlow.innerHTML = "";
     res.sentences.forEach((sent, sIdx) => {
@@ -596,7 +735,6 @@
 
     document.getElementById("pipe-output-code").textContent = res.output || "";
 
-    // Clause Pills & SVG DAG X-Ray
     const pillsEl = document.getElementById("clause-pills");
     pillsEl.innerHTML = "";
     if (selectedClauseIdx >= res.sentences.length) {
@@ -608,7 +746,7 @@
         b.type = "button";
         b.className = "clause-btn";
         b.setAttribute("aria-pressed", idx === selectedClauseIdx ? "true" : "false");
-        b.textContent = `อนุประโยค ${idx + 1}: “${sent.text.slice(0, 28)}${sent.text.length > 28 ? "…" : ""}”`;
+        b.textContent = `อนุประโยค ${idx + 1}: “${sent.text.slice(0, 26)}${sent.text.length > 26 ? "…" : ""}”`;
         b.addEventListener("click", () => {
           selectedClauseIdx = idx;
           runAllLiveViews();
@@ -622,7 +760,7 @@
       : "";
     renderLatticeSvg(activeChunk, opts);
 
-    // Section 2: Battle vs Greedy Longest-Match
+    // Battle vs Greedy Longest-Match
     const greedyRes = engine.greedySegment(text, opts);
     const twsSpanSet = computeTokenSpans(res.compound_tokens);
     const greedySpanSet = computeTokenSpans(greedyRes.tokens);
@@ -669,7 +807,7 @@
       diffBadge.textContent = "ประโยคนี้ทั้งสองวิธีตัดตรงกัน";
     }
 
-    // Render Top-K Candidate Tables with Visual Score Meter & Online Bi-Gram Voting
+    // Top-K Candidate Tables
     const topkWrap = document.getElementById("topk-tables-wrap");
     topkWrap.innerHTML = "";
     res.sentences.forEach((sent, sIdx) => {
@@ -722,9 +860,10 @@
         tdBas.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
         tdBas.textContent = cand.basic.join(" · ");
 
-        const pct = sent.candidates.length === 1
-          ? 100
-          : Math.round(22 + 78 * ((cand.score - minS) / spanS));
+        const pct =
+          sent.candidates.length === 1
+            ? 100
+            : Math.round(22 + 78 * ((cand.score - minS) / spanS));
         const tdScore = document.createElement("td");
         tdScore.innerHTML =
           `<div class="score-meter">` +
@@ -739,8 +878,8 @@
         const vBtn = document.createElement("button");
         vBtn.type = "button";
         vBtn.className = "btn";
-        vBtn.style.minBlockSize = "28px";
-        vBtn.style.padding = "0.25rem 0.65rem";
+        vBtn.style.minBlockSize = "30px";
+        vBtn.style.padding = "0.28rem 0.7rem";
         vBtn.style.fontSize = "0.8rem";
         vBtn.textContent = "โหวตสอนคู่นี้ (+15)";
         vBtn.disabled = cand.basic.length < 2;
@@ -773,11 +912,9 @@
       topkWrap.appendChild(wrapper);
     });
 
-    // Section 3: Update 5-language snippets & JSON preview
     renderPolyglotPanels(text, res);
   }
 
-  // Wire Workbench Preset Chips & Inputs
   const presetChips = Array.from(document.querySelectorAll(".preset-chip"));
   presetChips.forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -805,7 +942,7 @@
     runAllLiveViews();
   });
 
-  // 9. Section 4: Custom Dictionary Studio & Two-Level Builder
+  // 10. Custom Dictionary Studio & Two-Level Builder
   function persistCustomDict() {
     try {
       localStorage.setItem(STORAGE_ADDED, document.getElementById("added-words-input").value);
@@ -872,7 +1009,7 @@
 
   document.getElementById("btn-build-dict").addEventListener("click", renderTwoLevelDictBuilder);
 
-  // 10. Section 4 Tab 2: Corpus Trainer & Exact Character-Span F1 Evaluator
+  // 11. Corpus Trainer & Exact Character-Span F1 Evaluator
   document.getElementById("corpus-input").value = packed.sampleCorpus.join("\n");
 
   function calcF1(ev) {
