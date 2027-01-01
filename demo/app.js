@@ -1,5 +1,5 @@
 /**
- * Thai Word Tokenizer v2.0 — Interactive Demo Workbench & Shared UI Controller (demo/app.js)
+ * Thai Word Segmentation v2.0 — Interactive Demo Workbench & Shared UI Controller (demo/app.js)
  * 100% English UI, Zero External Dependencies, Exact SVG Pill Measurement & Overflow Protection.
  */
 (function () {

@@ -1,8 +1,27 @@
 {
-  "name": "spicydog/tws",
+  "name": "spicydog/thai-word-segmentation",
   "description": "TWS v2 — Zero-Dependency Thai Word Segmentation Using Text Mining",
   "type": "library",
   "license": "MIT",
+  "homepage": "https://spicydog.github.io/thai-word-segmentation/",
+  "authors": [
+    {
+      "name": "Kriangkrai Chaonithi",
+      "homepage": "https://github.com/spicydog"
+    }
+  ],
+  "keywords": [
+    "thai",
+    "word-segmentation",
+    "tokenizer",
+    "nlp",
+    "text-mining",
+    "zero-dependency"
+  ],
+  "support": {
+    "source": "https://github.com/spicydog/thai-word-segmentation",
+    "issues": "https://github.com/spicydog/thai-word-segmentation/issues"
+  },
   "require": {
     "php": ">=8.1",
     "ext-mbstring": "*"

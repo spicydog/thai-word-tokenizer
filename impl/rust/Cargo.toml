@@ -2,7 +2,12 @@
 name = "tws"
 version = "2.0.0"
 edition = "2021"
+authors = ["Kriangkrai Chaonithi"]
 description = "TWS v2 Thai Word Segmentation Engine — Zero-Dependency Pure Rust Implementation"
 license = "MIT"
+repository = "https://github.com/spicydog/thai-word-segmentation"
+homepage = "https://spicydog.github.io/thai-word-segmentation/"
+keywords = ["thai", "segmentation", "tokenizer", "nlp", "viterbi"]
+categories = ["text-processing"]
 
 [dependencies]
