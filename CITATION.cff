@@ -25,6 +25,7 @@ preferred-citation:
   publisher:
     name: IEEE
   doi: "10.1109/JCSSE.2016.7561298"
+  url: "https://ieeexplore.ieee.org/document/7561298/"
 references:
   - type: thesis
     title: "Platform for Thai Word Segmentation Using Text Mining (การตัดคำภาษาไทยโดยใช้เหมืองข้อมูลของข้อความ)"

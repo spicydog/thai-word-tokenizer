@@ -9,14 +9,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-0%20External%20Libs-357430.svg)](spec/ALGORITHM_SPEC.md)
 [![Languages: 5](https://img.shields.io/badge/Languages-PHP%20%7C%20Rust%20%7C%20Go%20%7C%20JS%20%7C%20Python-565249.svg)](impl/README.md)
-[![IEEE JCSSE 2016](https://img.shields.io/badge/DOI-10.1109%2FJCSSE.2016.7561298-b57c28.svg)](https://doi.org/10.1109/JCSSE.2016.7561298)
+[![IEEE Xplore](https://img.shields.io/badge/IEEE%20Xplore-JCSSE%202016-b57c28.svg)](https://ieeexplore.ieee.org/document/7561298/)
 
 **Thai Word Segmentation (`spicydog/thai-word-segmentation`, TWS v2.0)** is a fast, deterministic, **100% zero-dependency** Thai word segmentation engine implemented from scratch across **5 languages — PHP, Rust, Go, Vanilla JavaScript, and Python** — all producing **bit-identical output** verified against a single shared conformance suite ([`spec/test_cases.json`](spec/test_cases.json)).
 
 Originally developed as a **Master of Science thesis at KMUTT** and published at **IEEE JCSSE 2016**, v2.0 upgrades the legacy JavaScript Longest-Match utility (formerly `thai-word-tokenizer`) into a complete, linear-time **3-stage text mining engine** outputting both practical compound words and atomic basic words simultaneously.
 
 - **Interactive Live Demo & Lattice X-Ray:** https://spicydog.github.io/thai-word-segmentation/ *(also runs offline via `index.html`)*
-- **Academic Paper & Master’s Thesis Page:** https://spicydog.github.io/thai-word-segmentation/thesis.html · [Full Thesis PDF](docs/thesis.pdf) · [Research Poster](docs/ecti_poster.jpg)
+- **Academic Paper & Master’s Thesis Page:** https://spicydog.github.io/thai-word-segmentation/thesis.html · [IEEE Xplore](https://ieeexplore.ieee.org/document/7561298/) · [Full Thesis PDF](docs/thesis.pdf) · [Research Poster](docs/ecti_poster.jpg)
 
 ---
 
@@ -248,7 +248,8 @@ If you use this codebase, algorithm specification, or open lexical dataset in ac
   booktitle = {2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE)},
   year      = {2016},
   publisher = {IEEE},
-  doi       = {10.1109/JCSSE.2016.7561298}
+  doi       = {10.1109/JCSSE.2016.7561298},
+  url       = {https://ieeexplore.ieee.org/document/7561298/}
 }
 
 @mastersthesis{chaonithi2015thesis,
