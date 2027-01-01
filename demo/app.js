@@ -242,11 +242,7 @@
         }
       });
       if (focusIt) targetTab.focus();
-      try {
-        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
-      } catch (_) {
-        targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }
+      requestAnimationFrame(() => syncHorizontalScrollers());
     }
 
     tabs.forEach((tab, idx) => {
@@ -267,8 +263,78 @@
     });
   }
 
+  // Dynamic Scroll-Container & Auto-Grow Textarea Sync (avoids unnecessary scroll traps)
+  function syncAutoGrowTextarea(el) {
+    if (!el || el.id === "corpus-input") return;
+    el.style.blockSize = "auto";
+    const needed = el.scrollHeight;
+    if (needed > 288) {
+      el.style.blockSize = "288px";
+      el.style.overflowY = "auto";
+    } else {
+      el.style.blockSize = `${Math.max(74, needed + 2)}px`;
+      el.style.overflowY = "hidden";
+    }
+  }
+
+  function syncAllAutoGrowTextareas() {
+    document.querySelectorAll("textarea:not(#corpus-input)").forEach(syncAutoGrowTextarea);
+  }
+
+  function syncHorizontalScrollers() {
+    const dagScroller = document.querySelector(".dag-scroller");
+    const dagSvg = document.getElementById("dag-svg");
+    const dagHint = document.getElementById("dag-swipe-hint");
+    if (dagScroller && dagSvg) {
+      const svgW = Number(dagSvg.getAttribute("width")) || dagSvg.getBoundingClientRect().width;
+      const canScroll = svgW > dagScroller.clientWidth + 1;
+      dagScroller.classList.toggle("is-scrollable-x", canScroll);
+      if (canScroll) {
+        dagScroller.tabIndex = 0;
+        dagScroller.setAttribute("role", "region");
+        dagScroller.setAttribute("aria-label", "Scrollable word lattice diagram");
+      } else {
+        dagScroller.removeAttribute("tabindex");
+        dagScroller.removeAttribute("role");
+        dagScroller.removeAttribute("aria-label");
+      }
+      if (dagHint) dagHint.hidden = !canScroll;
+    }
+
+    document.querySelectorAll(".code-stage pre:not(.json-preview-pre)").forEach((pre) => {
+      if (!pre.offsetParent) return;
+      pre.classList.add("is-scrollable-x");
+      const canScroll = pre.scrollWidth > pre.clientWidth + 1;
+      pre.classList.toggle("is-scrollable-x", canScroll);
+      if (canScroll) {
+        pre.tabIndex = 0;
+        pre.setAttribute("role", "region");
+        pre.setAttribute("aria-label", "Scrollable code block");
+      } else {
+        pre.removeAttribute("tabindex");
+        pre.removeAttribute("role");
+        pre.removeAttribute("aria-label");
+      }
+    });
+  }
+
+  if ("ResizeObserver" in window) {
+    const layoutRo = new ResizeObserver(() => {
+      syncHorizontalScrollers();
+      syncAllAutoGrowTextareas();
+    });
+    const pageWrap = document.querySelector(".page-wrap");
+    if (pageWrap) layoutRo.observe(pageWrap);
+  } else {
+    window.addEventListener("resize", () => {
+      syncHorizontalScrollers();
+      syncAllAutoGrowTextareas();
+    });
+  }
+
   wireTabGroup("polyglot-tabs");
   wireTabGroup("studio-tabs");
+  syncHorizontalScrollers();
 
   // Stop here on pages without the live tokenizer workbench (e.g. thesis.html)
   const inputEl = document.getElementById("input-text");
@@ -613,14 +679,16 @@
       document.getElementById(codeId).textContent = meta.code;
     }
 
-    const previewObj = {
-      output: segResult.output,
-      compound_tokens: segResult.compound_tokens,
-      basic_tokens: segResult.basic_tokens,
-      top1_score: segResult.top1_score,
-      top1_oov: segResult.top1_oov,
-    };
-    document.getElementById("live-json-preview").textContent = JSON.stringify(previewObj, null, 2);
+    const compactJson =
+      `{\n` +
+      `  "output": ${JSON.stringify(segResult.output)},\n` +
+      `  "compound_tokens": ${JSON.stringify(segResult.compound_tokens)},\n` +
+      `  "basic_tokens": ${JSON.stringify(segResult.basic_tokens)},\n` +
+      `  "top1_score": ${segResult.top1_score},\n` +
+      `  "top1_oov": ${segResult.top1_oov}\n` +
+      `}`;
+    document.getElementById("live-json-preview").textContent = compactJson;
+    syncHorizontalScrollers();
   }
 
   function computeTokenSpans(tokens) {
@@ -776,9 +844,6 @@
       const wrapper = document.createElement("div");
       wrapper.className = "table-wrapper";
       if (sIdx > 0) wrapper.style.marginBlockStart = "0.85rem";
-      wrapper.tabIndex = 0;
-      wrapper.setAttribute("role", "region");
-      wrapper.setAttribute("aria-labelledby", capId);
 
       const table = document.createElement("table");
       table.className = "cand-table";
@@ -872,6 +937,8 @@
     });
 
     renderPolyglotPanels(text, res);
+    syncAllAutoGrowTextareas();
+    syncHorizontalScrollers();
   }
 
   // Preset Chips, Random Sample & Clear Buttons
@@ -1093,9 +1160,6 @@
 
     const wrap = document.createElement("div");
     wrap.className = "table-wrapper";
-    wrap.tabIndex = 0;
-    wrap.setAttribute("role", "region");
-    wrap.setAttribute("aria-labelledby", "eval-cap");
     wrap.innerHTML =
       `<table class="eval-table">` +
       `<caption id="eval-cap">Exact Character-Span Accuracy across ${lines.length} Corpus Sentences</caption>` +
@@ -1138,7 +1202,14 @@
     URL.revokeObjectURL(url);
   });
 
+  ["added-words-input", "removed-words-input", "raw-dict-builder-input"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", () => syncAutoGrowTextarea(el));
+  });
+
   runAllLiveViews();
   renderTwoLevelDictBuilder();
   runCorpusTrainerAndEval();
+  syncAllAutoGrowTextareas();
+  syncHorizontalScrollers();
 })();
