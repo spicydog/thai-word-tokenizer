@@ -1,7 +1,8 @@
 /**
  * Backwards-Compatible v1 API Shim (`buildThaiDictionary()`, `tokenize(str)`)
- * for `spicydog/thai-word-tokenizer`, now powered by the Zero-Dependency v2
- * 3-Stage Text Mining Engine (`impl/js/tws.js` + `demo/packed_data.js`).
+ * for `spicydog/thai-word-segmentation` (formerly `thai-word-tokenizer`),
+ * now powered by the Zero-Dependency v2 3-Stage Text Mining Engine
+ * (`impl/js/tws.js` + `demo/packed_data.js`).
  *
  * No jQuery and no external network requests required.
  */
@@ -27,7 +28,7 @@
       return cachedEngine;
     }
     throw new Error(
-      "Thai Word Tokenizer v2: include impl/js/tws.js and demo/packed_data.js before calling tokenize()."
+      "Thai Word Segmentation v2: include impl/js/tws.js and demo/packed_data.js before calling tokenize()."
     );
   }
 

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Thai Word Tokenizer (TWS v2.0) — Platform for Thai Word Segmentation Using Text Mining"
+title: "Thai Word Segmentation (TWS v2.0) — Platform for Thai Word Segmentation Using Text Mining"
 message: "If you use this software or lexical dataset in research or production, please cite both the IEEE JCSSE 2016 paper and the KMUTT Master's thesis below."
 type: software
 authors:
@@ -7,8 +7,8 @@ authors:
     given-names: Kriangkrai
     alias: spicydog
     affiliation: "Department of Computer Engineering, King Mongkut's University of Technology Thonburi (KMUTT)"
-repository-code: "https://github.com/spicydog/thai-word-tokenizer"
-url: "https://spicydog.github.io/thai-word-tokenizer/"
+repository-code: "https://github.com/spicydog/thai-word-segmentation"
+url: "https://spicydog.github.io/thai-word-segmentation/"
 license: MIT
 version: "2.0.0"
 date-released: "2027-01-01"

@@ -379,8 +379,8 @@ def main() -> None:
 
     modern_set = {w.strip() for w in MODERN_PRACTICAL_WORDS if is_clean_thai_lexeme(w.strip())}
 
-    # Merge domain gazetteer & ICT/science wordlists from original spicydog/thai-word-tokenizer v1
-    tdict_dir = ROOT.parent / "thai-word-tokenizer" / "data"
+    # Merge domain gazetteer & ICT/science wordlists from original spicydog/thai-word-segmentation v1
+    tdict_dir = ROOT.parent / "thai-word-segmentation" / "data"
     tdict_files = [
         "tdict-city.txt", "tdict-collection.txt", "tdict-common.txt",
         "tdict-country.txt", "tdict-district.txt", "tdict-geo.txt",
