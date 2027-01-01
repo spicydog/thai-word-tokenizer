@@ -24,8 +24,8 @@ jobs:
       - name: Assemble Clean Static Site Bundle (_site)
         run: |
           mkdir -p _site/impl/js _site/demo _site/js _site/docs
-          cp index.html .nojekyll _site/
-          cp demo/styles.css demo/app.js demo/packed_data.js _site/demo/
+          cp index.html thesis.html .nojekyll _site/
+          cp demo/themes.css demo/styles.css demo/theme-picker.js demo/app.js demo/packed_data.js _site/demo/
           cp impl/js/tws.js _site/impl/js/
           cp js/tokenizer.js _site/js/
           cp docs/thesis.pdf docs/ecti_poster.jpg docs/EVALUATION_10K_REPORT.md _site/docs/

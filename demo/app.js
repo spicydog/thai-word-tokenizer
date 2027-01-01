@@ -1,13 +1,6 @@
 /**
- * TWS v2.0 — Flagship GitHub Pages Interactive Showcase & Thesis Spotlight Application
- * Pure Zero-Dependency Vanilla JavaScript driving:
- *  - Adaptive Single-Row Site Navbar (Inline when wide, native Popover when narrow)
- *  - Native Light-Dismiss <dialog closedby="any"> KMUTT Research Poster Viewer
- *  - Two-Tier Practical Compound <-> Basic Word Alignment Cards
- *  - Interactive SVG Character-Position Word Lattice (DAG) & Cohesion X-Ray
- *  - Live Side-by-Side Battle: TWS v2 vs Classic Greedy Longest-Match
- *  - Online Bi-Gram Voting & 5-Language Polyglot Code/JSON Explorer
- *  - Custom Two-Level Dictionary Builder & Corpus Precision/Recall/F1 Trainer
+ * TWS v2.0 — Demo-First Interactive Workbench & Shared Navbar Controller (demo/app.js)
+ * Pure Zero-Dependency Vanilla JavaScript.
  */
 (function () {
   "use strict";
@@ -15,7 +8,7 @@
   const STORAGE_ADDED = "tws_v2_added_words";
   const STORAGE_REMOVED = "tws_v2_removed_words";
 
-  // 1. Adaptive Site Navigation (Modern Web Guidance navbar pattern — 0 external libs)
+  // 1. Adaptive Single-Row Site Navigation (Modern Web Guidance navbar pattern)
   const siteHeader = document.getElementById("site-header");
   const topbarInner = document.getElementById("topbar-inner");
   const siteMenu = document.getElementById("site-menu");
@@ -43,7 +36,6 @@
       siteMenu.classList.remove(":popover-open");
     }
 
-    // Zero-dependency fallback only for older browsers lacking native Popover API
     if (!hasNativePopover) {
       menuBtn.addEventListener("click", () => {
         if (siteHeader.classList.contains("is-wide")) return;
@@ -63,7 +55,6 @@
       });
     }
 
-    // Close collapsed popover smoothly when selecting an in-page section anchor
     siteMenu.addEventListener("click", (ev) => {
       if (ev.target.closest("a") && !siteHeader.classList.contains("is-wide")) {
         closeMobileMenu();
@@ -105,6 +96,7 @@
       });
     }
 
+    globalThis.__syncTwsNavbar = () => syncNavbarLayout(true);
     syncNavbarLayout(true);
     if ("ResizeObserver" in window) {
       const ro = new ResizeObserver(() => syncNavbarLayout(false));
@@ -117,7 +109,7 @@
     }
   }
 
-  // 2. Native Light-Dismiss Poster Modal (<dialog closedby="any"> + Safari fallback)
+  // 2. Native Light-Dismiss Poster Modal (Used on thesis.html)
   const posterDialog = document.getElementById("poster-dialog");
   const posterImg = document.getElementById("poster-dialog-img");
   const zoomBtn = document.getElementById("btn-toggle-poster-zoom");
@@ -129,10 +121,9 @@
       posterDialog.showModal();
     }
 
-    const openBtn1 = document.getElementById("btn-open-poster");
-    const openBtn2 = document.getElementById("btn-poster-preview");
-    if (openBtn1) openBtn1.addEventListener("click", openPosterModal);
-    if (openBtn2) openBtn2.addEventListener("click", openPosterModal);
+    document.querySelectorAll("[data-open-poster]").forEach((btn) => {
+      btn.addEventListener("click", openPosterModal);
+    });
 
     if (zoomBtn && posterImg) {
       zoomBtn.addEventListener("click", () => {
@@ -141,7 +132,6 @@
       });
     }
 
-    // Mandatory fallback for browsers without native closedBy support (e.g. Safari)
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       posterDialog.addEventListener("click", (event) => {
         if (event.target !== posterDialog) return;
@@ -158,57 +148,7 @@
     }
   }
 
-  // 3. Theme Toggle (Two-state override synced with <meta name="color-scheme">)
-  const metaScheme = document.querySelector('meta[name="color-scheme"]');
-  const darkMql = window.matchMedia("(prefers-color-scheme: dark)");
-
-  function getRenderedScheme() {
-    const c = metaScheme.content;
-    if (c === "dark" || c === "light") return c;
-    return darkMql.matches ? "dark" : "light";
-  }
-
-  function syncThemeButtonLabel() {
-    const cur = getRenderedScheme();
-    document.getElementById("theme-icon").textContent = cur === "dark" ? "☀" : "☾";
-    document.getElementById("theme-label").textContent =
-      cur === "dark" ? "โหมดสว่าง" : "โหมดมืด";
-  }
-
-  document.getElementById("btn-theme-toggle").addEventListener("click", () => {
-    const current = getRenderedScheme();
-    const target = current === "dark" ? "light" : "dark";
-    const sys = darkMql.matches ? "dark" : "light";
-    try {
-      if (target === sys) {
-        localStorage.removeItem("color-scheme");
-        metaScheme.content = "light dark";
-      } else {
-        localStorage.setItem("color-scheme", target);
-        metaScheme.content = target;
-      }
-    } catch (_) {
-      metaScheme.content = target;
-    }
-    syncThemeButtonLabel();
-  });
-
-  darkMql.addEventListener("change", syncThemeButtonLabel);
-  if ("MutationObserver" in window) {
-    new MutationObserver(syncThemeButtonLabel).observe(metaScheme, {
-      attributes: true,
-      attributeFilter: ["content"],
-    });
-  }
-  window.addEventListener("storage", (e) => {
-    if (e.key === "color-scheme") {
-      metaScheme.content = e.newValue ?? "light dark";
-      syncThemeButtonLabel();
-    }
-  });
-  syncThemeButtonLabel();
-
-  // 4. Accessible Copy Button Handler (Invoker Commands + click fallback)
+  // 3. Accessible Copy Button Handler (Works on both index.html and thesis.html)
   const copyTimers = new WeakMap();
   let lastCopyAnnouncement = "";
 
@@ -252,7 +192,7 @@
   async function executeCopyCommand(button, target) {
     const text = target.matches("input, textarea")
       ? target.value
-      : target.innerText.trim();
+      : (target.textContent || "").trim();
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
@@ -283,7 +223,7 @@
     });
   }
 
-  // 5. Reusable Accessible Tablist Initializer
+  // 4. Accessible Tablists
   function wireTabGroup(rootId) {
     const container = document.getElementById(rootId);
     if (!container) return;
@@ -331,12 +271,14 @@
   wireTabGroup("polyglot-tabs");
   wireTabGroup("studio-tabs");
 
-  // 6. Initialize TWS v2 Engine from Packed Data
+  // Stop here on pages without the live tokenizer workbench (e.g. thesis.html)
+  const inputEl = document.getElementById("input-text");
   const packed = globalThis.TWS_PACKED_DATA;
-  if (!packed || !globalThis.TWS) {
+  if (!inputEl || !packed || !globalThis.TWS) {
     return;
   }
 
+  // 5. Initialize TWS v2 Engine
   const t0Init = performance.now();
   let engine = new TWS.TwsEngine(packed.unbreakable, packed.breakable, packed.wordPairs);
   const initMs = (performance.now() - t0Init).toFixed(1);
@@ -358,13 +300,14 @@
   } catch (_) {}
 
   function getLinesFromTextarea(id) {
-    return (document.getElementById(id).value || "")
+    const el = document.getElementById(id);
+    return (el ? el.value : "")
       .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
   }
 
-  // 7. Interactive SVG Word Lattice (DAG) Renderer (Explicit CSS px dimensions for 1:1 mobile clarity)
+  // 6. Interactive SVG Word Lattice (DAG) Renderer
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function svgEl(tag, attrs) {
@@ -381,11 +324,12 @@
     const readout = document.getElementById("math-formula-readout");
 
     if (!chunkText) {
-      svg.setAttribute("viewBox", "0 0 600 100");
+      svg.setAttribute("viewBox", "0 0 600 96");
       svg.setAttribute("width", "600");
-      svg.setAttribute("height", "100");
+      svg.setAttribute("height", "96");
       svg.style.inlineSize = "600px";
-      svg.style.blockSize = "100px";
+      svg.style.blockSize = "96px";
+      readout.textContent = "";
       return;
     }
 
@@ -439,22 +383,23 @@
           "text-anchor": "middle",
           fill: "var(--text-muted)",
           "font-size": "9.5",
-          "font-family": "ui-monospace, SFMono-Regular, monospace",
+          "font-family": "var(--font-tech-mono)",
         });
         idxTxt.textContent = String(i);
         svg.appendChild(idxTxt);
       }
       if (i < L) {
-        const rect = svgEl("rect", {
-          x: x + 1.5,
-          y: railY,
-          width: cellW - 3,
-          height: 24,
-          rx: 5,
-          fill: "var(--surface-elev)",
-          stroke: "var(--border)",
-        });
-        svg.appendChild(rect);
+        svg.appendChild(
+          svgEl("rect", {
+            x: x + 1.5,
+            y: railY,
+            width: cellW - 3,
+            height: 24,
+            rx: 5,
+            fill: "var(--surface-elev)",
+            stroke: "var(--border)",
+          })
+        );
 
         const chTxt = svgEl("text", {
           x: x + cellW / 2,
@@ -586,7 +531,7 @@
     }
   }
 
-  // 8. Polyglot 5-Language Live Code Snippets
+  // 7. Polyglot 5-Language Live Code Snippets
   function renderPolyglotPanels(inputText, segResult) {
     const escaped = inputText.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
     const snippets = {
@@ -594,19 +539,17 @@
         title: "impl/js/tws.js · Browser & Node.js (0 npm dependencies)",
         code:
           `const { TwsEngine } = require("./impl/js/tws.js");\n` +
-          `// หรือบนเว็บ Static / GitHub Pages: new TWS.TwsEngine(TWS_PACKED_DATA...)\n` +
           `const res = engine.segment("${escaped}", { topK: 5 });\n` +
           `console.log(res.output);\n` +
           `// => "${segResult.output}"`,
       },
       go: {
-        title: "impl/go/tws.go · Pure Go Standard Library (go.mod has 0 deps)",
+        title: "impl/go/tws.go · Pure Go Standard Library (0 external modules)",
         code:
           `engine, err := tws.FromDataDir("data")\n` +
           `if err != nil { log.Fatal(err) }\n` +
           `res := engine.Segment("${escaped}", 5, nil, nil)\n` +
-          `fmt.Println(res.Output)\n` +
-          `// => "${segResult.output}"`,
+          `fmt.Println(res.Output) // => "${segResult.output}"`,
       },
       rust: {
         title: "impl/rust/src/lib.rs · Pure Rust std ([dependencies] is empty)",
@@ -623,8 +566,7 @@
           `require_once __DIR__ . '/impl/php/src/TwsEngine.php';\n\n` +
           `$engine = TwsEngine::fromDataDir(__DIR__ . '/data');\n` +
           `$res = $engine->segment("${escaped}", topK: 5);\n` +
-          `echo $res['output'];\n` +
-          `// => "${segResult.output}"`,
+          `echo $res['output']; // => "${segResult.output}"`,
       },
       python: {
         title: "impl/python/tws/engine.py · Pure Python 3 stdlib (0 pip packages)",
@@ -632,8 +574,7 @@
           `from tws.engine import TwsEngine\n\n` +
           `engine = TwsEngine.from_data_dir("data")\n` +
           `res = engine.segment("${escaped}", top_k=5)\n` +
-          `print(res["output"])\n` +
-          `# => "${segResult.output}"`,
+          `print(res["output"]) # => "${segResult.output}"`,
       },
     };
 
@@ -676,9 +617,9 @@
     return map;
   }
 
-  // 9. Master Live Workbench Update
+  // 8. Master Live Demo Update
   function runAllLiveViews() {
-    const text = document.getElementById("input-text").value || "";
+    const text = inputEl.value || "";
     const topK = Number(document.getElementById("select-topk").value) || 5;
     const addedWords = getLinesFromTextarea("added-words-input");
     const removedWords = getLinesFromTextarea("removed-words-input");
@@ -695,15 +636,15 @@
     metricsEl.innerHTML = "";
     const pTime = document.createElement("span");
     pTime.className = "metric-pill";
-    pTime.innerHTML = `เวลาตัดคำ: <strong>${segMs} ms</strong>`;
+    pTime.innerHTML = `<strong>${segMs} ms</strong>`;
 
     const pWords = document.createElement("span");
     pWords.className = "metric-pill";
-    pWords.innerHTML = `คำประสม: <strong>${res.compound_tokens.length}</strong> · คำมูล: <strong>${res.basic_tokens.length}</strong>`;
+    pWords.innerHTML = `คำประสม <strong>${res.compound_tokens.length}</strong> · คำมูล <strong>${res.basic_tokens.length}</strong>`;
 
     const pOov = document.createElement("span");
     pOov.className = res.top1_oov > 0 ? "metric-pill warn" : "metric-pill ok";
-    pOov.textContent = res.top1_oov > 0 ? `OOV: ${res.top1_oov} คำ` : "OOV: 0 (ครบทุกคำ)";
+    pOov.textContent = res.top1_oov > 0 ? `OOV: ${res.top1_oov}` : "OOV: 0";
     metricsEl.append(pTime, pWords, pOov);
 
     const alignFlow = document.getElementById("alignment-flow");
@@ -734,6 +675,8 @@
     });
 
     document.getElementById("pipe-output-code").textContent = res.output || "";
+    document.getElementById("basic-output-hidden").textContent = res.basic_tokens.join("|");
+    document.getElementById("json-array-hidden").textContent = JSON.stringify(res.compound_tokens);
 
     const pillsEl = document.getElementById("clause-pills");
     pillsEl.innerHTML = "";
@@ -801,7 +744,7 @@
     const diffBadge = document.getElementById("battle-diff-badge");
     if (diffCount > 0) {
       diffBadge.className = "metric-pill ok";
-      diffBadge.textContent = `TWS v2 แก้จุดกำกวมต่างจาก Longest-Match ${diffCount} ตำแหน่ง`;
+      diffBadge.textContent = `v2 แก้จุดกำกวมต่างจาก Longest-Match ${diffCount} ตำแหน่ง`;
     } else {
       diffBadge.className = "metric-pill";
       diffBadge.textContent = "ประโยคนี้ทั้งสองวิธีตัดตรงกัน";
@@ -815,7 +758,7 @@
       const capId = `tk-cap-${sIdx}`;
       const wrapper = document.createElement("div");
       wrapper.className = "table-wrapper";
-      if (sIdx > 0) wrapper.style.marginBlockStart = "0.9rem";
+      if (sIdx > 0) wrapper.style.marginBlockStart = "0.85rem";
       wrapper.tabIndex = 0;
       wrapper.setAttribute("role", "region");
       wrapper.setAttribute("aria-labelledby", capId);
@@ -835,7 +778,7 @@
         `<th scope="col">ลำดับคำมูล (Basic Lattice)</th>` +
         `<th scope="col">คะแนน Log-Score</th>` +
         `<th scope="col">OOV</th>` +
-        `<th scope="col">สอนโมเดลสด (Online Learning)</th>` +
+        `<th scope="col">สอนโมเดลสด</th>` +
         `</tr>`;
       table.appendChild(thead);
 
@@ -853,11 +796,11 @@
         th.textContent = cIdx === 0 ? "#1 (ชนะ)" : `#${cIdx + 1}`;
 
         const tdOut = document.createElement("td");
-        tdOut.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
+        tdOut.style.fontFamily = "var(--font-tech-mono)";
         tdOut.textContent = cand.output;
 
         const tdBas = document.createElement("td");
-        tdBas.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
+        tdBas.style.fontFamily = "var(--font-tech-mono)";
         tdBas.textContent = cand.basic.join(" · ");
 
         const pct =
@@ -868,7 +811,7 @@
         tdScore.innerHTML =
           `<div class="score-meter">` +
           `<div class="score-bar-bg"><div class="score-bar-fg" style="inline-size:${pct}%"></div></div>` +
-          `<span style="font-family:ui-monospace,monospace;">${cand.score.toLocaleString()}</span>` +
+          `<span style="font-family:var(--font-tech-mono);">${cand.score.toLocaleString()}</span>` +
           `</div>`;
 
         const tdOov = document.createElement("td");
@@ -877,10 +820,7 @@
         const tdVote = document.createElement("td");
         const vBtn = document.createElement("button");
         vBtn.type = "button";
-        vBtn.className = "btn";
-        vBtn.style.minBlockSize = "30px";
-        vBtn.style.padding = "0.28rem 0.7rem";
-        vBtn.style.fontSize = "0.8rem";
+        vBtn.className = "btn btn-sm";
         vBtn.textContent = "โหวตสอนคู่นี้ (+15)";
         vBtn.disabled = cand.basic.length < 2;
         vBtn.addEventListener("click", () => {
@@ -915,19 +855,47 @@
     renderPolyglotPanels(text, res);
   }
 
+  // Preset Chips, Random Sample & Clear Buttons
+  const extraSamples = [
+    "คณะรัฐมนตรีอนุมัติงบประมาณพัฒนาโครงสร้างพื้นฐานด้านเศรษฐกิจดิจิทัลอย่างต่อเนื่อง",
+    "คนไข้ในโรงพยาบาลขอนอนพักในห้องพิเศษหลังจากหมอวางยาสลบเสร็จเรียบร้อย",
+    "นักวิเคราะห์มองว่าตลาดหุ้นไทยและเทคโนโลยีปัญญาประดิษฐ์จะเติบโตอย่างก้าวกระโดด",
+    "ตากลมเย็นสบายริมทะเลจนเด็กตากลมเผลอหลับอยู่บนเตียงผ้าใบ",
+    "ผู้ประกอบการสตาร์ตอัพด้านฟินเทคใช้ระบบคลาวด์ประมวลผลข้อมูลขนาดใหญ่แบบเรียลไทม์",
+  ];
+  let sampleCursor = 0;
+
   const presetChips = Array.from(document.querySelectorAll(".preset-chip"));
   presetChips.forEach((chip) => {
     chip.addEventListener("click", () => {
       presetChips.forEach((c) => c.removeAttribute("data-active"));
       chip.setAttribute("data-active", "true");
       selectedClauseIdx = 0;
-      document.getElementById("input-text").value = chip.getAttribute("data-preset");
+      inputEl.value = chip.getAttribute("data-preset");
       runAllLiveViews();
     });
   });
 
   document.getElementById("btn-segment").addEventListener("click", runAllLiveViews);
-  document.getElementById("input-text").addEventListener("input", () => {
+  document.getElementById("btn-random-sample").addEventListener("click", () => {
+    presetChips.forEach((c) => c.removeAttribute("data-active"));
+    const pool = packed.sampleCorpus
+      .map((line) => line.replace(/\|/g, ""))
+      .concat(extraSamples);
+    inputEl.value = pool[sampleCursor % pool.length];
+    sampleCursor += 3;
+    selectedClauseIdx = 0;
+    runAllLiveViews();
+  });
+
+  document.getElementById("btn-clear-input").addEventListener("click", () => {
+    presetChips.forEach((c) => c.removeAttribute("data-active"));
+    inputEl.value = "";
+    inputEl.focus();
+    runAllLiveViews();
+  });
+
+  inputEl.addEventListener("input", () => {
     presetChips.forEach((c) => c.removeAttribute("data-active"));
     runAllLiveViews();
   });
@@ -942,7 +910,7 @@
     runAllLiveViews();
   });
 
-  // 10. Custom Dictionary Studio & Two-Level Builder
+  // 9. Custom Dictionary Studio & Two-Level Builder
   function persistCustomDict() {
     try {
       localStorage.setItem(STORAGE_ADDED, document.getElementById("added-words-input").value);
@@ -997,8 +965,8 @@
     for (const rule of built.breakable) {
       const s = document.createElement("span");
       s.className = "btok diff-win";
-      s.style.fontFamily = "ui-monospace, SFMono-Regular, monospace";
-      s.style.fontSize = "0.84rem";
+      s.style.fontFamily = "var(--font-tech-mono)";
+      s.style.fontSize = "0.83rem";
       s.textContent = rule;
       bList.appendChild(s);
     }
@@ -1009,7 +977,7 @@
 
   document.getElementById("btn-build-dict").addEventListener("click", renderTwoLevelDictBuilder);
 
-  // 11. Corpus Trainer & Exact Character-Span F1 Evaluator
+  // 10. Corpus Trainer & Exact Character-Span F1 Evaluator
   document.getElementById("corpus-input").value = packed.sampleCorpus.join("\n");
 
   function calcF1(ev) {
@@ -1149,7 +1117,6 @@
     URL.revokeObjectURL(url);
   });
 
-  // Initial Render
   runAllLiveViews();
   renderTwoLevelDictBuilder();
   runCorpusTrainerAndEval();

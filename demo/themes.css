@@ -1,0 +1,729 @@
+/* TWS v2.0 — 20-Theme Design System Catalog (demo/themes.css)
+ * Each theme customizes: color-scheme, canvas & pattern, surface hierarchy,
+ * typography mood, border thickness, corner radius, shadow geometry, and semantic accents.
+ */
+
+:root {
+  /* Typography stacks */
+  --font-modern-sans: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Sarabun", "Noto Serif Thai", Georgia, "Times New Roman", serif;
+  --font-tech-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "IBM Plex Sans Thai", monospace;
+  --font-rounded: "Plus Jakarta Sans", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+
+  /* Default geometry & surface tokens (Theme #01 Nordic Precision) */
+  --scheme: light;
+  --font-body: var(--font-modern-sans);
+  --font-heading: var(--font-modern-sans);
+
+  --bg: #f3f6fc;
+  --bg-image: radial-gradient(rgba(15, 35, 70, 0.065) 1px, transparent 1px);
+  --bg-size: 22px 22px;
+
+  --surface: #ffffff;
+  --surface-elev: #f8fafd;
+  --surface-muted: #eaf0f8;
+  --topbar-bg: rgba(255, 255, 255, 0.88);
+  --surface-blur: none;
+
+  --text: #0f172a;
+  --text-muted: #47586f;
+
+  --border: #d5dfed;
+  --border-strong: #b3c3dc;
+  --border-width: 1px;
+
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --radius-pill: 999px;
+  --radius-btn: 10px;
+
+  --shadow-card: 0 10px 28px -18px rgba(10, 25, 50, 0.16);
+  --shadow-btn: none;
+
+  --accent: #0b5ed7;
+  --accent-fg: #ffffff;
+  --accent-soft: #e4effe;
+
+  --emerald-bg: #e3f7ec;
+  --emerald-fg: #0a6134;
+  --emerald-stroke: #128048;
+
+  --amber-bg: #fef3c7;
+  --amber-fg: #854d0e;
+
+  --rose-bg: #ffe4e8;
+  --rose-fg: #9f1239;
+
+  --code-bg: #0d1420;
+  --code-head-bg: #141e30;
+  --code-border: #24344d;
+  --code-fg: #e6edf8;
+
+  --scroll-track: #e8eef6;
+  --scroll-thumb: #6b7c95;
+}
+
+/* ==========================================================================
+   GROUP 1: CLEAN MODERN & TECH SAAS (01 - 05)
+   ========================================================================== */
+
+/* #01 — Nordic Precision (Clean Slate & Cobalt) */
+:root[data-theme="01"] {
+  --scheme: light;
+  --bg: #f3f6fc;
+  --bg-image: radial-gradient(rgba(15, 35, 70, 0.065) 1px, transparent 1px);
+  --bg-size: 22px 22px;
+  --surface: #ffffff;
+  --surface-elev: #f8fafd;
+  --surface-muted: #eaf0f8;
+  --topbar-bg: rgba(255, 255, 255, 0.88);
+  --text: #0f172a;
+  --text-muted: #47586f;
+  --border: #d5dfed;
+  --border-strong: #b3c3dc;
+  --accent: #0b5ed7;
+  --accent-fg: #ffffff;
+  --accent-soft: #e4effe;
+  --emerald-bg: #e3f7ec;
+  --emerald-fg: #0a6134;
+  --emerald-stroke: #128048;
+}
+
+/* #02 — KMUTT Heritage (Warm Ivory & Burnt Vermilion Orange + Teal) */
+:root[data-theme="02"] {
+  --scheme: light;
+  --bg: #fbf8f4;
+  --bg-image:
+    linear-gradient(to right, rgba(180, 83, 9, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 83, 9, 0.045) 1px, transparent 1px);
+  --bg-size: 28px 28px;
+  --surface: #ffffff;
+  --surface-elev: #fdfaf6;
+  --surface-muted: #f5ede3;
+  --topbar-bg: rgba(255, 252, 248, 0.9);
+  --text: #1f1610;
+  --text-muted: #665243;
+  --border: #e7d9c9;
+  --border-strong: #d4bca3;
+  --radius-card: 14px;
+  --radius-inner: 10px;
+  --accent: #d9480f;
+  --accent-fg: #ffffff;
+  --accent-soft: #fff0e6;
+  --emerald-bg: #e3f7f1;
+  --emerald-fg: #085f49;
+  --emerald-stroke: #0ca678;
+  --scroll-track: #f3ebe0;
+  --scroll-thumb: #9e7f63;
+}
+
+/* #03 — Swiss Editorial Grid (Pure White, Sharp 0px Corners, Architectural Hairlines & Vermilion) */
+:root[data-theme="03"] {
+  --scheme: light;
+  --bg: #f7f7f7;
+  --bg-image: none;
+  --surface: #ffffff;
+  --surface-elev: #fafafa;
+  --surface-muted: #efefef;
+  --topbar-bg: rgba(255, 255, 255, 0.95);
+  --text: #0a0a0a;
+  --text-muted: #4a4a4a;
+  --border: #222222;
+  --border-strong: #0a0a0a;
+  --border-width: 1px;
+  --radius-card: 0px;
+  --radius-inner: 0px;
+  --radius-pill: 0px;
+  --radius-btn: 0px;
+  --shadow-card: none;
+  --accent: #d92323;
+  --accent-fg: #ffffff;
+  --accent-soft: #ffeaea;
+  --emerald-bg: #e6f5ec;
+  --emerald-fg: #095428;
+  --emerald-stroke: #0d7a3a;
+  --code-bg: #111111;
+  --code-head-bg: #1b1b1b;
+  --code-border: #333333;
+  --scroll-track: #ebebeb;
+  --scroll-thumb: #444444;
+}
+
+/* #04 — Emerald Botanical Studio (Soft Sage Mist & Deep Forest Green) */
+:root[data-theme="04"] {
+  --scheme: light;
+  --font-body: var(--font-rounded);
+  --bg: #eef6f2;
+  --bg-image: radial-gradient(rgba(8, 127, 91, 0.075) 1px, transparent 1px);
+  --bg-size: 20px 20px;
+  --surface: #ffffff;
+  --surface-elev: #f6fbf8;
+  --surface-muted: #e2f0e9;
+  --topbar-bg: rgba(250, 254, 252, 0.88);
+  --text: #0c241b;
+  --text-muted: #406154;
+  --border: #c8dfd4;
+  --border-strong: #9fc5b4;
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-btn: 12px;
+  --shadow-card: 0 14px 34px -20px rgba(8, 70, 50, 0.2);
+  --accent: #087f5b;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcf5ec;
+  --emerald-bg: #e0f2fe;
+  --emerald-fg: #075985;
+  --emerald-stroke: #0284c7;
+  --scroll-track: #e2f0e9;
+  --scroll-thumb: #598574;
+}
+
+/* #05 — Iris Frost Glass (Modern AI Lavender-Sky Mesh & Translucent Glass Cards) */
+:root[data-theme="05"] {
+  --scheme: light;
+  --bg: #eef1ff;
+  --bg-image:
+    radial-gradient(at 12% 10%, rgba(168, 85, 247, 0.16) 0px, transparent 48%),
+    radial-gradient(at 88% 15%, rgba(56, 189, 248, 0.18) 0px, transparent 50%),
+    radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.13) 0px, transparent 55%);
+  --bg-size: 100% 100%;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-elev: rgba(248, 250, 255, 0.9);
+  --surface-muted: rgba(232, 236, 255, 0.78);
+  --topbar-bg: rgba(245, 247, 255, 0.78);
+  --surface-blur: blur(14px);
+  --text: #181438;
+  --text-muted: #4f4b78;
+  --border: rgba(120, 118, 195, 0.28);
+  --border-strong: rgba(99, 102, 241, 0.48);
+  --radius-card: 22px;
+  --radius-inner: 14px;
+  --radius-btn: 999px;
+  --shadow-card: 0 16px 38px -18px rgba(67, 56, 202, 0.2);
+  --accent: #5538ee;
+  --accent-fg: #ffffff;
+  --accent-soft: #e6e4ff;
+  --emerald-bg: #dcfce7;
+  --emerald-fg: #065f46;
+  --emerald-stroke: #10b981;
+  --scroll-track: #e4e7ff;
+  --scroll-thumb: #7b79b8;
+}
+
+/* ==========================================================================
+   GROUP 2: EDITORIAL, ACADEMIC & CREATIVE CHARACTER (06 - 10)
+   ========================================================================== */
+
+/* #06 — Academic Parchment (Warm Paper Journal, Serif Headings & Oxford Navy) */
+:root[data-theme="06"] {
+  --scheme: light;
+  --font-heading: var(--font-editorial);
+  --bg: #f4efe4;
+  --bg-image: none;
+  --surface: #fffdf8;
+  --surface-elev: #f9f5eb;
+  --surface-muted: #ede6d6;
+  --topbar-bg: rgba(252, 249, 241, 0.92);
+  --text: #1e242b;
+  --text-muted: #59554b;
+  --border: #dcd3c0;
+  --border-strong: #bfb39b;
+  --radius-card: 8px;
+  --radius-inner: 6px;
+  --radius-btn: 6px;
+  --shadow-card: 0 6px 20px -12px rgba(45, 35, 15, 0.14);
+  --accent: #1d3557;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3eaf2;
+  --emerald-bg: #e7f2e4;
+  --emerald-fg: #265423;
+  --emerald-stroke: #3b7a36;
+  --scroll-track: #ebe3d3;
+  --scroll-thumb: #8a7f6b;
+}
+
+/* #07 — Neo-Brutalist Pop (Bold 2px Ink Borders, Hard 4px Offset Shadows & Acid Accents) */
+:root[data-theme="07"] {
+  --scheme: light;
+  --bg: #f4efe6;
+  --bg-image: radial-gradient(#111827 0.85px, transparent 0.85px);
+  --bg-size: 18px 18px;
+  --surface: #ffffff;
+  --surface-elev: #fffbeb;
+  --surface-muted: #ede6d8;
+  --topbar-bg: #fffdf7;
+  --text: #111827;
+  --text-muted: #374151;
+  --border: #111827;
+  --border-strong: #111827;
+  --border-width: 2px;
+  --radius-card: 12px;
+  --radius-inner: 8px;
+  --radius-btn: 8px;
+  --shadow-card: 4px 4px 0px #111827;
+  --shadow-btn: 2px 2px 0px #111827;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-soft: #dbeafe;
+  --emerald-bg: #bbf7d0;
+  --emerald-fg: #052e16;
+  --emerald-stroke: #111827;
+  --amber-bg: #fde047;
+  --amber-fg: #111827;
+  --scroll-track: #e8e0d0;
+  --scroll-thumb: #111827;
+}
+
+/* #08 — Siam Kram & Gold (Thai Indigo Porcelain & Antique Gold Trim) */
+:root[data-theme="08"] {
+  --scheme: light;
+  --bg: #f2f5f9;
+  --bg-image:
+    linear-gradient(45deg, rgba(27, 59, 111, 0.03) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(27, 59, 111, 0.03) 25%, transparent 25%);
+  --bg-size: 26px 26px;
+  --surface: #ffffff;
+  --surface-elev: #f8fafc;
+  --surface-muted: #e7edf5;
+  --topbar-bg: rgba(255, 255, 255, 0.91);
+  --text: #112240;
+  --text-muted: #495d7e;
+  --border: #cfd9e8;
+  --border-strong: #c59b27;
+  --radius-card: 12px;
+  --radius-inner: 9px;
+  --accent: #1b3b6f;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3ecf8;
+  --emerald-bg: #fbf3dc;
+  --emerald-fg: #6b4c05;
+  --emerald-stroke: #b8860b;
+  --scroll-track: #e5ecf4;
+  --scroll-thumb: #597299;
+}
+
+/* #09 — Kyoto Matcha & Wood (Warm Sand Ceramic & Uji Matcha Green) */
+:root[data-theme="09"] {
+  --scheme: light;
+  --bg: #f1ede4;
+  --bg-image: radial-gradient(rgba(63, 107, 63, 0.07) 1px, transparent 1px);
+  --bg-size: 24px 24px;
+  --surface: #fbf9f4;
+  --surface-elev: #f5f1e8;
+  --surface-muted: #e7e1d3;
+  --topbar-bg: rgba(251, 249, 244, 0.9);
+  --text: #22291f;
+  --text-muted: #576152;
+  --border: #d5cebe;
+  --border-strong: #b4ad99;
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --accent: #3a6b3e;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3efe3;
+  --emerald-bg: #dceee6;
+  --emerald-fg: #13533d;
+  --emerald-stroke: #24785a;
+  --scroll-track: #e6e0d2;
+  --scroll-thumb: #788270;
+}
+
+/* #10 — Solarized Light Lab (Classic Developer Eye-Care Daylight Palette) */
+:root[data-theme="10"] {
+  --scheme: light;
+  --font-body: var(--font-modern-sans);
+  --bg: #fdf6e3;
+  --bg-image:
+    linear-gradient(to right, rgba(147, 161, 161, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 161, 161, 0.12) 1px, transparent 1px);
+  --bg-size: 24px 24px;
+  --surface: #fffbf0;
+  --surface-elev: #eee8d5;
+  --surface-muted: #e5dec9;
+  --topbar-bg: rgba(253, 246, 227, 0.92);
+  --text: #073642;
+  --text-muted: #586e75;
+  --border: #d6ceb8;
+  --border-strong: #93a1a1;
+  --radius-card: 10px;
+  --radius-inner: 7px;
+  --radius-btn: 7px;
+  --shadow-card: none;
+  --accent: #1e73be;
+  --accent-fg: #ffffff;
+  --accent-soft: #dfecee;
+  --emerald-bg: #dceee8;
+  --emerald-fg: #0b5e56;
+  --emerald-stroke: #2aa198;
+  --code-bg: #002b36;
+  --code-head-bg: #073642;
+  --code-border: #284b54;
+  --code-fg: #eee8d5;
+  --scroll-track: #eee8d5;
+  --scroll-thumb: #839496;
+}
+
+/* ==========================================================================
+   GROUP 3: DEVELOPER DARK & PRO ENGINEERING (11 - 15)
+   ========================================================================== */
+
+/* #11 — Midnight Obsidian (Deep Navy-Slate, Sky Blue & Neon Emerald) */
+:root[data-theme="11"] {
+  --scheme: dark;
+  --bg: #090e17;
+  --bg-image: radial-gradient(rgba(148, 180, 235, 0.08) 1px, transparent 1px);
+  --bg-size: 22px 22px;
+  --surface: #111927;
+  --surface-elev: #172235;
+  --surface-muted: #1e2d45;
+  --topbar-bg: rgba(17, 25, 39, 0.88);
+  --text: #ecf2fc;
+  --text-muted: #97a8c2;
+  --border: #26364f;
+  --border-strong: #384f73;
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --shadow-card: 0 14px 36px -18px rgba(0, 0, 0, 0.65);
+  --accent: #63a7ff;
+  --accent-fg: #06101f;
+  --accent-soft: #172e52;
+  --emerald-bg: #113625;
+  --emerald-fg: #6ee7a8;
+  --emerald-stroke: #4ade80;
+  --amber-bg: #3d2c0b;
+  --amber-fg: #fcd34d;
+  --rose-bg: #3f1621;
+  --rose-fg: #fda4af;
+  --code-bg: #0b111c;
+  --code-head-bg: #121b2b;
+  --code-border: #243550;
+  --scroll-track: #131c2b;
+  --scroll-thumb: #6f84a6;
+}
+
+/* #12 — Carbon Linear OLED (True Pitch Carbon, Hairline Zinc Borders & Crisp Indigo-Ice) */
+:root[data-theme="12"] {
+  --scheme: dark;
+  --bg: #060608;
+  --bg-image: none;
+  --surface: #0f1014;
+  --surface-elev: #16181e;
+  --surface-muted: #1e2028;
+  --topbar-bg: rgba(12, 13, 16, 0.88);
+  --text: #f4f5f8;
+  --text-muted: #9499a6;
+  --border: #242731;
+  --border-strong: #363b4a;
+  --radius-card: 10px;
+  --radius-inner: 8px;
+  --radius-btn: 8px;
+  --shadow-card: 0 12px 30px -16px rgba(0, 0, 0, 0.8);
+  --accent: #8b9dff;
+  --accent-fg: #080912;
+  --accent-soft: #1c203b;
+  --emerald-bg: #102a22;
+  --emerald-fg: #6ee7b7;
+  --emerald-stroke: #34d399;
+  --amber-bg: #332409;
+  --amber-fg: #fcd34d;
+  --rose-bg: #38131d;
+  --rose-fg: #fda4af;
+  --code-bg: #090a0d;
+  --code-head-bg: #12141a;
+  --code-border: #242731;
+  --scroll-track: #111216;
+  --scroll-thumb: #555b6e;
+}
+
+/* #13 — GitHub Dark Dimmed (Classic Open-Source Maintainer Slate) */
+:root[data-theme="13"] {
+  --scheme: dark;
+  --bg: #1c2128;
+  --bg-image: none;
+  --surface: #22272e;
+  --surface-elev: #2a313a;
+  --surface-muted: #323a45;
+  --topbar-bg: rgba(34, 39, 46, 0.92);
+  --text: #adbac7;
+  --text-muted: #8b98a5;
+  --border: #373e47;
+  --border-strong: #4d5662;
+  --radius-card: 8px;
+  --radius-inner: 6px;
+  --radius-btn: 6px;
+  --shadow-card: none;
+  --accent: #539bf5;
+  --accent-fg: #091320;
+  --accent-soft: #20344d;
+  --emerald-bg: #1b3826;
+  --emerald-fg: #7ce38b;
+  --emerald-stroke: #57ab5a;
+  --amber-bg: #3b2e12;
+  --amber-fg: #e3b341;
+  --rose-bg: #421d22;
+  --rose-fg: #ff9492;
+  --code-bg: #171b21;
+  --code-head-bg: #1f242c;
+  --code-border: #373e47;
+  --scroll-track: #22272e;
+  --scroll-thumb: #636e7b;
+}
+
+/* #14 — Dracula Night (Iconic Vampire Purple, Neon Mint & Pink) */
+:root[data-theme="14"] {
+  --scheme: dark;
+  --bg: #191a23;
+  --bg-image: radial-gradient(rgba(189, 147, 249, 0.09) 1px, transparent 1px);
+  --bg-size: 22px 22px;
+  --surface: #232533;
+  --surface-elev: #2c2f40;
+  --surface-muted: #363a4f;
+  --topbar-bg: rgba(35, 37, 51, 0.9);
+  --text: #f8f8f2;
+  --text-muted: #aeb3cc;
+  --border: #3c4059;
+  --border-strong: #565c7e;
+  --radius-card: 14px;
+  --radius-inner: 10px;
+  --shadow-card: 0 14px 34px -18px rgba(0, 0, 0, 0.65);
+  --accent: #bd93f9;
+  --accent-fg: #140e24;
+  --accent-soft: #33294d;
+  --emerald-bg: #143826;
+  --emerald-fg: #69ff94;
+  --emerald-stroke: #50fa7b;
+  --amber-bg: #3d3314;
+  --amber-fg: #f1fa8c;
+  --rose-bg: #451b32;
+  --rose-fg: #ff92d0;
+  --code-bg: #15161e;
+  --code-head-bg: #1e202b;
+  --code-border: #3c4059;
+  --scroll-track: #1e202b;
+  --scroll-thumb: #6272a4;
+}
+
+/* #15 — Tokyo Night Storm (Shibuya Dusk Indigo, Periwinkle Blue & Aqua) */
+:root[data-theme="15"] {
+  --scheme: dark;
+  --bg: #16161e;
+  --bg-image:
+    radial-gradient(at 85% 5%, rgba(122, 162, 247, 0.12) 0px, transparent 45%),
+    radial-gradient(at 10% 80%, rgba(115, 218, 202, 0.08) 0px, transparent 50%);
+  --bg-size: 100% 100%;
+  --surface: #1f2335;
+  --surface-elev: #262b40;
+  --surface-muted: #2f354d;
+  --topbar-bg: rgba(31, 35, 53, 0.88);
+  --text: #c0caf5;
+  --text-muted: #9aa5ce;
+  --border: #333b57;
+  --border-strong: #49557a;
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --shadow-card: 0 16px 38px -18px rgba(5, 7, 15, 0.7);
+  --accent: #7aa2f7;
+  --accent-fg: #0b1121;
+  --accent-soft: #243154;
+  --emerald-bg: #153636;
+  --emerald-fg: #73daca;
+  --emerald-stroke: #4fd6be;
+  --amber-bg: #3b2e18;
+  --amber-fg: #e0af68;
+  --rose-bg: #401c29;
+  --rose-fg: #f7768e;
+  --code-bg: #13141c;
+  --code-head-bg: #1a1c27;
+  --code-border: #333b57;
+  --scroll-track: #1a1b26;
+  --scroll-thumb: #565f89;
+}
+
+/* ==========================================================================
+   GROUP 4: DISTINCTIVE SIGNATURE & FUTURISTIC CONTRAST (16 - 20)
+   ========================================================================== */
+
+/* #16 — Matrix Phosphor Terminal (CRT Green Scan-Grid & Full Tech Monospace) */
+:root[data-theme="16"] {
+  --scheme: dark;
+  --font-body: var(--font-tech-mono);
+  --font-heading: var(--font-tech-mono);
+  --bg: #040a06;
+  --bg-image:
+    linear-gradient(to right, rgba(34, 197, 94, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 197, 94, 0.07) 1px, transparent 1px);
+  --bg-size: 20px 20px;
+  --surface: #08130b;
+  --surface-elev: #0d1d12;
+  --surface-muted: #132919;
+  --topbar-bg: rgba(8, 19, 11, 0.94);
+  --text: #d7fce2;
+  --text-muted: #82c496;
+  --border: #1b4428;
+  --border-strong: #2b7a44;
+  --radius-card: 4px;
+  --radius-inner: 3px;
+  --radius-pill: 4px;
+  --radius-btn: 4px;
+  --shadow-card: 0 0 24px -10px rgba(34, 197, 94, 0.25);
+  --accent: #4ade80;
+  --accent-fg: #031408;
+  --accent-soft: #10331c;
+  --emerald-bg: #123820;
+  --emerald-fg: #86efac;
+  --emerald-stroke: #22c55e;
+  --amber-bg: #362907;
+  --amber-fg: #facc15;
+  --rose-bg: #3d1219;
+  --rose-fg: #fb7185;
+  --code-bg: #030804;
+  --code-head-bg: #08140b;
+  --code-border: #1b4428;
+  --code-fg: #bbf7d0;
+  --scroll-track: #08130b;
+  --scroll-thumb: #2b7a44;
+}
+
+/* #17 — Nord Polar Night (Arctic Slate, Frost Ice Cyan & Aurora Sage) */
+:root[data-theme="17"] {
+  --scheme: dark;
+  --bg: #242933;
+  --bg-image: none;
+  --surface: #2e3440;
+  --surface-elev: #373e4d;
+  --surface-muted: #404859;
+  --topbar-bg: rgba(46, 52, 64, 0.92);
+  --text: #eceff4;
+  --text-muted: #b8c2d1;
+  --border: #434c5e;
+  --border-strong: #59657d;
+  --radius-card: 12px;
+  --radius-inner: 9px;
+  --shadow-card: 0 12px 28px -16px rgba(15, 18, 24, 0.55);
+  --accent: #88c0d0;
+  --accent-fg: #182026;
+  --accent-soft: #31444f;
+  --emerald-bg: #2e4033;
+  --emerald-fg: #c2ddb0;
+  --emerald-stroke: #a3be8c;
+  --amber-bg: #453b28;
+  --amber-fg: #ebcb8b;
+  --rose-bg: #4a2a30;
+  --rose-fg: #f0a8b0;
+  --code-bg: #1f242d;
+  --code-head-bg: #272d38;
+  --code-border: #434c5e;
+  --scroll-track: #292e39;
+  --scroll-thumb: #68758f;
+}
+
+/* #18 — Catppuccin Mocha (Cosy Pastel Dark, Mauve Lavender & Soft Mint) */
+:root[data-theme="18"] {
+  --scheme: dark;
+  --font-body: var(--font-rounded);
+  --bg: #151520;
+  --bg-image: radial-gradient(rgba(203, 166, 247, 0.08) 1px, transparent 1px);
+  --bg-size: 22px 22px;
+  --surface: #1e1e2e;
+  --surface-elev: #27273a;
+  --surface-muted: #313244;
+  --topbar-bg: rgba(30, 30, 46, 0.9);
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --border: #383a52;
+  --border-strong: #525575;
+  --radius-card: 20px;
+  --radius-inner: 13px;
+  --radius-btn: 12px;
+  --shadow-card: 0 16px 36px -18px rgba(5, 5, 12, 0.65);
+  --accent: #cba6f7;
+  --accent-fg: #181124;
+  --accent-soft: #342947;
+  --emerald-bg: #1e382b;
+  --emerald-fg: #a6e3a1;
+  --emerald-stroke: #8bd59c;
+  --amber-bg: #3d3020;
+  --amber-fg: #f9e2af;
+  --rose-bg: #421f2c;
+  --rose-fg: #f38ba8;
+  --code-bg: #11111b;
+  --code-head-bg: #181825;
+  --code-border: #313244;
+  --scroll-track: #181825;
+  --scroll-thumb: #6c7086;
+}
+
+/* #19 — Royal Espresso & Gold (Luxury Onyx-Coffee, Champagne Gold & Jade) */
+:root[data-theme="19"] {
+  --scheme: dark;
+  --font-heading: var(--font-editorial);
+  --bg: #100d0b;
+  --bg-image:
+    radial-gradient(at 50% 0%, rgba(245, 158, 11, 0.11) 0px, transparent 55%);
+  --bg-size: 100% 100%;
+  --surface: #191512;
+  --surface-elev: #221d18;
+  --surface-muted: #2c251f;
+  --topbar-bg: rgba(25, 21, 18, 0.92);
+  --text: #f7efe6;
+  --text-muted: #b8a898;
+  --border: #382e25;
+  --border-strong: #6b5335;
+  --radius-card: 12px;
+  --radius-inner: 9px;
+  --shadow-card: 0 16px 38px -18px rgba(0, 0, 0, 0.78);
+  --accent: #f5b027;
+  --accent-fg: #1a1102;
+  --accent-soft: #362810;
+  --emerald-bg: #123326;
+  --emerald-fg: #6ee7b7;
+  --emerald-stroke: #34d399;
+  --amber-bg: #3b2a10;
+  --amber-fg: #fde68a;
+  --rose-bg: #40171e;
+  --rose-fg: #fda4af;
+  --code-bg: #0c0a08;
+  --code-head-bg: #16120f;
+  --code-border: #382e25;
+  --scroll-track: #16120f;
+  --scroll-thumb: #78634a;
+}
+
+/* #20 — Cyberpunk Horizon (Cosmic Indigo, Electric Cyan Glow & Neon Lime) */
+:root[data-theme="20"] {
+  --scheme: dark;
+  --bg: #090514;
+  --bg-image:
+    radial-gradient(at 15% 15%, rgba(217, 70, 239, 0.16) 0px, transparent 45%),
+    radial-gradient(at 85% 20%, rgba(6, 182, 212, 0.18) 0px, transparent 48%),
+    linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+  --bg-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+  --surface: rgba(20, 14, 40, 0.88);
+  --surface-elev: rgba(30, 21, 58, 0.92);
+  --surface-muted: rgba(42, 30, 78, 0.88);
+  --topbar-bg: rgba(16, 11, 33, 0.86);
+  --surface-blur: blur(12px);
+  --text: #f3efff;
+  --text-muted: #afa3d9;
+  --border: #392868;
+  --border-strong: #06b6d4;
+  --radius-card: 16px;
+  --radius-inner: 11px;
+  --shadow-card: 0 0 32px -12px rgba(6, 182, 212, 0.28);
+  --accent: #22d3ee;
+  --accent-fg: #04161c;
+  --accent-soft: #13354a;
+  --emerald-bg: #123828;
+  --emerald-fg: #6ee7b7;
+  --emerald-stroke: #34d399;
+  --amber-bg: #3d2810;
+  --amber-fg: #fde047;
+  --rose-bg: #4a153b;
+  --rose-fg: #f472b6;
+  --code-bg: #070410;
+  --code-head-bg: #120b24;
+  --code-border: #392868;
+  --scroll-track: #120b24;
+  --scroll-thumb: #6b4db8;
+}
