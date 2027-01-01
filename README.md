@@ -2,75 +2,71 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-0%20External%20Libs-success.svg)](spec/ALGORITHM_SPEC.md)
-[![Languages: 5](https://img.shields.io/badge/Languages-PHP%20%7C%20Rust%20%7C%20Go%20%7C%20JS%20%7C%20Python-0b5ed7.svg)](tools/run_conformance.py)
+[![Languages: 5](https://img.shields.io/badge/Languages-PHP%20%7C%20Rust%20%7C%20Go%20%7C%20JS%20%7C%20Python-1d3557.svg)](tools/run_conformance.py)
+[![IEEE JCSSE 2016](https://img.shields.io/badge/DOI-10.1109%2FJCSSE.2016.7561298-357430.svg)](https://doi.org/10.1109/JCSSE.2016.7561298)
 
-**Thai Word Tokenizer v2.0** (`spicydog/thai-word-tokenizer`) คือการรวมร่างและยกเครื่องใหม่ทั้งหมดจากรุ่น v1 (ซึ่งเดิมเป็นเพียง JavaScript Longest-Match) สู่แพลตฟอร์มตัดคำภาษาไทยด้วยเทคนิคเหมืองข้อความ (**Thai Word Segmentation Using Text Mining**) ที่เขียนขึ้นใหม่จากศูนย์แบบ **100% Zero External Dependencies ("แบบดิบๆ" ไม่พึ่งพาไลบรารี NLP หรือแพ็กเกจภายนอกแม้แต่ตัวเดียว)** พร้อมกันครบ **5 ภาษา (PHP, Rust, Go, Vanilla JS, Python)** โดยบังคับผลลัพธ์ให้ตรงกันทุกบิตผ่านชุดทดสอบกลางชุดเดียว ([`spec/test_cases.json`](spec/test_cases.json))
+**Thai Word Tokenizer v2.0** (`spicydog/thai-word-tokenizer`) upgrades the original v1 JavaScript Longest-Match utility into a complete, dependency-free **Thai Word Segmentation Using Text Mining** engine implemented from scratch with **100% Zero External Dependencies** across **5 languages (PHP, Rust, Go, Vanilla JS, and Python)** — verified to produce bit-identical results against a single shared conformance specification ([`spec/test_cases.json`](spec/test_cases.json)).
 
-- **Live Static Demo (GitHub Pages / Cloudflare Pages)**: เปิดใช้งานได้ทันทีผ่าน [`index.html`](index.html) (รองรับทั้ง `https://spicydog.github.io/thai-word-tokenizer/`, `https://thai-word-tokenizer.pages.dev/`, และการดับเบิลคลิกเปิดไฟล์ผ่าน `file://` แบบออฟไลน์)
-- **ที่มางานวิจัย (Academic Heritage — KMUTT Master's Thesis & IEEE JCSSE 2016)**:
-  - **วิทยานิพนธ์ ป.โท**: นายเกรียงไกร เชาว์นิธิ (*Kriangkrai Chaonithi*), *"การตัดคำภาษาไทยโดยใช้เหมืองข้อมูลของข้อความ (Platform for Thai Word Segmentation Using Text Mining)"*, วิทยาศาสตรมหาบัณฑิต สาขาวิชาวิศวกรรมคอมพิวเตอร์ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (KMUTT), ปีการศึกษา 2558 — อาจารย์ที่ปรึกษา: **ผศ. ดร.สันติธรรม พรหมอ่อน (*Asst. Prof. Dr. Santitham Prom-on*)** ([อ่านวิทยานิพนธ์ฉบับเต็ม PDF](docs/thesis.pdf) · [ดูโปสเตอร์งานวิจัย](docs/ecti_poster.jpg))
-  - **บทความวิจัย IEEE**: **Kriangkrai Chaonithi & Santitham Prom-on**, *"Platform for Thai Word Segmentation Using Text Mining"*, 2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE), IEEE, 2016 (`DOI: 10.1109/JCSSE.2016.7561298`). ดูรายละเอียดการอ้างอิงใน [`CITATION.cff`](CITATION.cff)
+- **Live Interactive Demo**: [`index.html`](index.html) — deployed at https://spicydog.github.io/thai-word-tokenizer/ and https://thai-word-tokenizer.pages.dev/ (also works offline via `file://`).
+- **Research & Master’s Thesis Page**: [`thesis.html`](thesis.html) — evolved from the KMUTT Master’s Thesis ([`docs/thesis.pdf`](docs/thesis.pdf), [`docs/ecti_poster.jpg`](docs/ecti_poster.jpg)) and IEEE JCSSE 2016 publication:
+  > **Kriangkrai Chaonithi & Santitham Prom-on**, *"Platform for Thai Word Segmentation Using Text Mining"*, 2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE), IEEE, 2016 (`DOI: 10.1109/JCSSE.2016.7561298`).
 
 ---
 
-## จาก v1 (Longest-Match) สู่ v2.0 (3-Stage Text Mining)
+## Key Capabilities in v2.0
 
-ในรุ่น v1 โปรเจกต์นี้ใช้วิธีเปรียบเทียบคำที่ยาวที่สุดจากซ้ายไปขวา (Greedy Longest-Match) ซึ่งไม่สามารถแก้ปัญหาคำกำกวมหรือคำประสมซ้อนทับได้ ใน **v2.0** เราได้แก้ข้อจำกัดดังกล่าวอย่างสมบูรณ์:
-
-1. **พจนานุกรม 2 ระดับสำหรับภาษาไทยใช้งานจริง (`42,623` คำ)**:
-   - ผสานคลังคำจากงานวิจัย มจธ. + Lexitron + คลังคำเฉพาะทาง `tdict` เดิมของโปรเจกต์ (ชื่อเมือง เขต ประเทศ ไอที วิทยาศาสตร์) + คำศัพท์ยุคดิจิทัลปี 2026 (`ปัญญาประดิษฐ์`, `สตาร์ตอัพ`, `ฟินเทค`, `แพลตฟอร์ม`, `คลาวด์`, `พอดแคสต์`, `มัทฉะลาเต้`, `คราฟต์โซดา`)
-   - ปรับจูนตามเกณฑ์ **Practical Thai Standard** ([`data/README.md`](data/README.md)): คงรูปคำที่มีความหมายเฉพาะตัว เช่น `การเมือง`, `ดังนั้น`, `อย่างไรก็ตาม`, `ความสามารถ`, `ประเทศไทย` เป็นคำเดียวกัน ในขณะที่แยกคำบุพบทอย่างสะอาด เช่น `ประเด็น|ทาง|การเมือง` และ `ใน|ประเทศไทย`
-   - คืนค่าพร้อมกันทั้ง **ระดับคำประสม (`compound_tokens`)** และ **ระดับคำมูล (`basic_tokens`)**
+1. **Practical Two-Level Thai Lexicon (`42,621` words)**:
+   - Combines the KMUTT thesis lexicon, Lexitron compounds, specialized `tdict` gazetteers (cities, districts, countries, science, IT), and modern digital vocabulary (`ปัญญาประดิษฐ์`, `สตาร์ตอัพ`, `ฟินเทค`, `แพลตฟอร์ม`, `คลาวด์`, `มัทฉะลาเต้`, `คราฟต์โซดา`).
+   - Simultaneously outputs **Practical Compounds (`compound_tokens`)** (e.g. `การเมือง`, `ดังนั้น`, `ความสามารถ`, `ประเทศไทย`) and **Atomic Basic Words (`basic_tokens`)**, while keeping prepositions cleanly separated (`ประเด็น|ทาง|การเมือง`, `ใน|ประเทศไทย`).
 2. **Stage 1 & 2 — Character-Trie DAG + Top-`K` Viterbi Bi-Gram (`int64` Log-Probability)**:
-   - ใช้สถิติความถี่คู่คำมูล `45,494` คู่คำ ตัดสินประโยคกำกวมตามบริบทได้แม่นยำ เช่น แยก `น้อง|ตากลม|เดิน|ตาก|ลม` ที่อยู่ติดกันในประโยคเดียว, `ปี|กว่า` vs `ปีก|ว่า`, `ขนม|อบ` vs `ขน|มอบ`
+   - Uses `45,494` Laplace-calibrated basic-word Bi-Grams to disambiguate context-sensitive homographs and overlapping words (e.g. `น้อง|ตากลม|เดิน|ตาก|ลม`, `ปี|กว่า` vs. `ปีก|ว่า`, `ขนม|อบ` vs. `ขน|มอบ`).
 3. **Stage 3 — Contextual Compound Merging DP**:
-   - รวมคำมูลกลับเป็นคำประสมด้วย Dynamic Programming ที่ถ่วงน้ำหนักความเหนียวแน่นของคู่คำ (`cohesion`) แก้ปัญหาคำประสมซ้อนทับ เช่น `หมอ|วาง|ยาสลบ` (ไม่รวบผิดเป็น `วางยา|สลบ` เหมือน v1)
-4. **รองรับ Backward Compatibility กับโค้ดเดิมของ v1 (`js/tokenizer.js`)**:
-   - โค้ดเดิมที่เรียก `buildThaiDictionary()` และ `tokenize(text)` ยังคงทำงานได้ทันทีโดยไม่ต้องใช้ jQuery และไม่ต้องยิงเครือข่ายภายนอก
+   - Reassembles basic words into compounds via Dynamic Programming weighted by pair cohesion, preventing greedy compound traps such as `หมอ|วาง|ยาสลบ` (never mis-grouped as `วางยา|สลบ`).
+4. **Drop-In v1 Backward Compatibility (`js/tokenizer.js`)**:
+   - Legacy callers using `buildThaiDictionary()` and `tokenize(text)` continue to work seamlessly without jQuery or external HTTP fetches.
 
 ---
 
-## ผลทดสอบความสอดคล้องและความเร็วทั้ง 5 ภาษา
+## 5-Language Conformance & Benchmark Summary
 
-รันทดสอบด้วย [`tools/run_conformance.py`](tools/run_conformance.py) และ [`tools/evaluate_practical_10k.py`](tools/evaluate_practical_10k.py) บนชุดข้อมูลเปิดขนาด **10,600 คำ (8 หมวดหมู่)** ใน [`data/practical_benchmark_10k.tsv`](data/practical_benchmark_10k.tsv):
+Verified via [`tools/run_conformance.py`](tools/run_conformance.py) and [`tools/evaluate_practical_10k.py`](tools/evaluate_practical_10k.py) on the open 10,600-word benchmark ([`data/practical_benchmark_10k.tsv`](data/practical_benchmark_10k.tsv)):
 
-| ลำดับ | ภาษา | External Dependencies | Conformance (`spec/test_cases.json`) | ความเร็วตัดคำจริง (10,600 คำ) | ความแม่นยำรอยต่อคำ (Boundary F1) |
-| :---: | :--- | :---: | :---: | :---: | :---: |
-| 1 | **PHP** (`8.6`) | **0** (Pure PHP) | **29 / 29 PASS (100%)** | ~160,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
+| # | Language | External Dependencies | Conformance (`spec/test_cases.json`) | Steady-State Throughput | Boundary F1 (10.6K Open Benchmark) |
+| :-: | :--- | :---: | :---: | :---: | :---: |
+| 1 | **PHP** (`8+`) | **0** (Pure PHP) | **29 / 29 PASS (100%)** | ~160,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
 | 2 | **Rust** (`--release`) | **0** (Pure `std`) | **29 / 29 PASS (100%)** | ~480,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
 | 3 | **Go** (`go build`) | **0** (Pure `std`) | **29 / 29 PASS (100%)** | ~508,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
-| 4 | **Vanilla JS** (`Node v22`) | **0** (Pure ES2020) | **29 / 29 PASS (100%)** | ~203,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
-| 5 | **Python** (`3.11`) | **0** (Pure `stdlib`) | **29 / 29 PASS (100%)** | ~73,500 words/sec | **94.54%** (Crossing Err `0.11%`) |
-
-> ดูรายงานการปรับจูนและผลการวัดความแม่นยำเทียบกับ Longest-Match แบบละเอียดได้ที่ [`docs/EVALUATION_10K_REPORT.md`](docs/EVALUATION_10K_REPORT.md)
+| 4 | **Vanilla JS** (`Node 22`) | **0** (Pure ES2020) | **29 / 29 PASS (100%)** | ~203,000 words/sec | **94.54%** (Crossing Err `0.11%`) |
+| 5 | **Python** (`3.11+`) | **0** (Pure `stdlib`) | **29 / 29 PASS (100%)** | ~73,500 words/sec | **94.54%** (Crossing Err `0.11%`) |
 
 ---
 
-## โครงสร้างโปรเจกต์ (Repository Layout)
+## Repository Layout
 
 ```text
 thai-word-tokenizer/
-├── index.html                   # ★ หน้าเว็บ Interactive Showcase (GitHub Pages / Cloudflare Pages / file://)
-├── demo/                        # ไฟล์ CSS, UI Visualizer (SVG Lattice X-Ray) และ Packed Lexical Bundle
-├── js/tokenizer.js              # Backward-compatible API shim สำหรับผู้ใช้รุ่น v1 (buildThaiDictionary / tokenize)
+├── index.html                   # ★ Live Interactive Demo & 3-Stage Lattice X-Ray
+├── thesis.html                  # ★ Dedicated KMUTT Master's Thesis & IEEE JCSSE 2016 Research Page
+├── demo/                        # Academic Parchment CSS, Lattice Visualizer & Packed Lexical Bundle
+├── js/tokenizer.js              # Backward-compatible API shim for v1 (buildThaiDictionary / tokenize)
 ├── impl/
 │   ├── php/                     # 1. Pure PHP 8+ Engine & CLI
 │   ├── rust/                    # 2. Pure Rust (std only) Engine, JSON Parser & CLI
 │   ├── go/                      # 3. Pure Go (std only) Engine & CLI
 │   ├── js/                      # 4. Pure Vanilla JS (Browser UMD + Node CommonJS) Engine & CLI
 │   └── python/                  # 5. Pure Python 3 (stdlib only) Engine & CLI
-├── data/                        # ชุดข้อมูลเปิด Practical Thai (MIT License) พร้อมเผยแพร่และฝึกสอนเพิ่ม
-├── spec/                        # สเปกคณิตศาสตร์กลาง (ALGORITHM_SPEC.md) + ชุดทดสอบกลาง 29 เคส
-├── docs/                        # วิทยานิพนธ์ฉบับเต็ม (thesis.pdf), โปสเตอร์วิจัย (ecti_poster.jpg) และรายงาน Benchmark 10K คำ
-├── tools/                       # สคริปต์ Pack ข้อมูล, รัน Conformance 5 ภาษา และวัดผล Benchmark 10K คำ
-└── .github/workflows/           # CI ทดสอบ 5 ภาษาอัตโนมัติ + Deploy ขึ้น GitHub Pages อัตโนมัติ
+├── data/                        # MIT-licensed Two-Level Thai Lexicon, Bi-Grams & 10.6K Benchmark
+├── spec/                        # Mathematical Specification (ALGORITHM_SPEC.md) + 29 Golden Cases
+├── docs/                        # Full Master's Thesis (thesis.pdf), Research Poster & Eval Report
+├── tools/                       # Conformance Runner, Data Packer & 10K Benchmark Evaluator
+└── .github/workflows/           # 5-Language CI + GitHub Pages Deployment
 ```
 
 ---
 
-## เริ่มต้นใช้งานอย่างรวดเร็ว (Quickstart)
+## Quickstart
 
-### 1. ใช้งานบนหน้าเว็บหรือ JavaScript (Browser & Node.js)
+### 1. Browser & JavaScript
 
 ```html
 <script src="impl/js/tws.js"></script>
@@ -84,10 +80,10 @@ thai-word-tokenizer/
 </script>
 ```
 
-### 2. ใช้งานผ่าน CLI ทั้ง 5 ภาษา
+### 2. Command-Line Interface (All 5 Languages)
 
 ```bash
-# รันชุดทดสอบมาตรฐานกลางและวัดความเร็วครบทั้ง 5 ภาษา
+# Verify 100% 5-language conformance and run benchmarks
 python3 tools/run_conformance.py
 
 # 1. PHP
@@ -110,7 +106,7 @@ python3 impl/python/cli.py --data-dir data --text "น้องตากลม�
 
 ---
 
-## การอ้างอิงงานวิจัย (Citation)
+## Academic Citation
 
 ```bibtex
 @inproceedings{chaonithi2016tws,
@@ -126,6 +122,7 @@ python3 impl/python/cli.py --data-dir data --text "น้องตากลม�
   author    = {Chaonithi, Kriangkrai},
   title     = {Platform for Thai Word Segmentation Using Text Mining},
   school    = {King Mongkut's University of Technology Thonburi (KMUTT)},
+  address   = {Bangkok, Thailand},
   year      = {2015},
   note      = {Advisor: Asst. Prof. Dr. Santitham Prom-on}
 }

@@ -1,6 +1,6 @@
 /**
- * TWS v2.0 — Demo-First Interactive Workbench & Shared Navbar Controller (demo/app.js)
- * Pure Zero-Dependency Vanilla JavaScript.
+ * Thai Word Tokenizer v2.0 — Interactive Demo Workbench & Shared UI Controller (demo/app.js)
+ * 100% English UI, Zero External Dependencies, Exact SVG Pill Measurement & Overflow Protection.
  */
 (function () {
   "use strict";
@@ -96,7 +96,6 @@
       });
     }
 
-    globalThis.__syncTwsNavbar = () => syncNavbarLayout(true);
     syncNavbarLayout(true);
     if ("ResizeObserver" in window) {
       const ro = new ResizeObserver(() => syncNavbarLayout(false));
@@ -117,7 +116,7 @@
   if (posterDialog) {
     function openPosterModal() {
       if (posterImg) posterImg.classList.remove("is-zoomed");
-      if (zoomBtn) zoomBtn.textContent = "🔍 ซูม 100% (อ่านตัวหนังสือชัด)";
+      if (zoomBtn) zoomBtn.textContent = "Zoom 100% (Full Resolution)";
       posterDialog.showModal();
     }
 
@@ -128,7 +127,7 @@
     if (zoomBtn && posterImg) {
       zoomBtn.addEventListener("click", () => {
         const zoomed = posterImg.classList.toggle("is-zoomed");
-        zoomBtn.textContent = zoomed ? "🗕 ย่อพอดีหน้าจอ" : "🔍 ซูม 100% (อ่านตัวหนังสือชัด)";
+        zoomBtn.textContent = zoomed ? "Fit to Window" : "Zoom 100% (Full Resolution)";
       });
     }
 
@@ -148,7 +147,7 @@
     }
   }
 
-  // 3. Accessible Copy Button Handler (Works on both index.html and thesis.html)
+  // 3. Accessible Copy Button Handler (Invoker Commands + click fallback)
   const copyTimers = new WeakMap();
   let lastCopyAnnouncement = "";
 
@@ -172,7 +171,7 @@
     clearTimeout(copyTimers.get(button));
     button.removeAttribute("data-copied");
     button.removeAttribute("data-failed");
-    let msg = ok ? "คัดลอกแล้ว" : "คัดลอกไม่สำเร็จ";
+    let msg = ok ? "Copied!" : "Copy failed";
     if (msg === lastCopyAnnouncement) msg += "\u00A0";
     lastCopyAnnouncement = msg;
     if (tip) tip.textContent = "";
@@ -307,7 +306,7 @@
       .filter(Boolean);
   }
 
-  // 6. Interactive SVG Word Lattice (DAG) Renderer
+  // 6. Interactive SVG Word Lattice (DAG) Renderer with Exact Text Measurement & Edge Clamping
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function svgEl(tag, attrs) {
@@ -322,13 +321,15 @@
     const svg = document.getElementById("dag-svg");
     svg.innerHTML = "";
     const readout = document.getElementById("math-formula-readout");
+    const inspectorBox = document.getElementById("math-inspector");
 
     if (!chunkText) {
-      svg.setAttribute("viewBox", "0 0 600 96");
-      svg.setAttribute("width", "600");
-      svg.setAttribute("height", "96");
-      svg.style.inlineSize = "600px";
-      svg.style.blockSize = "96px";
+      svg.setAttribute("viewBox", "0 0 540 90");
+      svg.setAttribute("width", "540");
+      svg.setAttribute("height", "90");
+      svg.style.inlineSize = "540px";
+      svg.style.blockSize = "90px";
+      inspectorBox.firstElementChild.textContent = "Enter Thai text above to render the word lattice.";
       readout.textContent = "";
       return;
     }
@@ -336,13 +337,13 @@
     const info = engine.inspectChunk(chunkText, options);
     const chars = info.chars;
     const L = chars.length;
-    const cellW = L > 40 ? 27 : 32;
-    const padX = 28;
-    const topBand = 96;
+    const cellW = L > 40 ? 28 : 32;
+    const padX = 44;
+    const topBand = 108;
     const railY = topBand + 26;
-    const bottomBand = 86;
+    const bottomBand = 100;
     const totalW = Math.max(540, padX * 2 + L * cellW);
-    const totalH = railY + 34 + bottomBand;
+    const totalH = railY + 38 + bottomBand;
 
     svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
     svg.setAttribute("width", String(totalW));
@@ -351,8 +352,7 @@
     svg.style.blockSize = `${totalH}px`;
 
     function showArcDetail(title, detail) {
-      const box = document.getElementById("math-inspector");
-      box.firstElementChild.textContent = title;
+      inspectorBox.firstElementChild.textContent = title;
       readout.textContent = detail;
     }
 
@@ -383,7 +383,7 @@
           "text-anchor": "middle",
           fill: "var(--text-muted)",
           "font-size": "9.5",
-          "font-family": "var(--font-tech-mono)",
+          "font-family": "var(--font-mono)",
         });
         idxTxt.textContent = String(i);
         svg.appendChild(idxTxt);
@@ -395,7 +395,7 @@
             y: railY,
             width: cellW - 3,
             height: 24,
-            rx: 5,
+            rx: 4,
             fill: "var(--surface-elev)",
             stroke: "var(--border)",
           })
@@ -414,12 +414,15 @@
       }
     }
 
-    function drawArc(start, end, dir, heightPx, strokeColor, dashed, labelText, onSelect) {
+    function drawArc(start, end, dir, heightPx, strokeColor, dashed, rawLabelText, onSelect) {
       const x1 = padX + start * cellW;
       const x2 = padX + end * cellW;
       const yBase = dir < 0 ? railY - 8 : railY + 28;
       const yPeak = yBase + dir * heightPx;
       const midX = (x1 + x2) / 2;
+
+      const glyphs = Array.from(rawLabelText);
+      const labelText = glyphs.length > 18 ? glyphs.slice(0, 17).join("") + "…" : rawLabelText;
 
       const g = svgEl("g", { class: "dag-arc-group" });
       const d = `M ${x1} ${yBase} Q ${midX} ${yPeak} ${x2} ${yBase}`;
@@ -428,25 +431,22 @@
         fill: "none",
         stroke: strokeColor,
         "stroke-width": dashed ? "1.6" : "2.4",
-        opacity: dashed ? "0.72" : "0.96",
+        opacity: dashed ? "0.74" : "0.96",
       };
       if (dashed) pathAttrs["stroke-dasharray"] = "4 3";
       g.appendChild(svgEl("path", pathAttrs));
 
       const apexY = 0.5 * yBase + 0.5 * yPeak;
-      const pillW = Math.max(26, Array.from(labelText).length * 9.5 + 12);
-      g.appendChild(
-        svgEl("rect", {
-          x: midX - pillW / 2,
-          y: apexY - 9,
-          width: pillW,
-          height: 17,
-          rx: 8.5,
-          fill: "var(--surface)",
-          stroke: strokeColor,
-          "stroke-width": "1.2",
-        })
-      );
+      const pillRect = svgEl("rect", {
+        x: midX - 16,
+        y: apexY - 9.5,
+        width: 32,
+        height: 18,
+        rx: 5,
+        fill: "var(--surface)",
+        stroke: strokeColor,
+        "stroke-width": "1.2",
+      });
       const lbl = svgEl("text", {
         x: midX,
         y: apexY + 3.5,
@@ -456,19 +456,36 @@
         "font-weight": "700",
       });
       lbl.textContent = labelText;
+
+      g.appendChild(pillRect);
       g.appendChild(lbl);
+      svg.appendChild(g);
+
+      // Measure actual rendered SVG glyph width so text never protrudes outside pillRect
+      let measuredW = glyphs.length * 9.5;
+      try {
+        const computedLen = lbl.getComputedTextLength();
+        if (computedLen > 0) measuredW = computedLen;
+      } catch (_) {}
+      const pillW = Math.max(26, Math.ceil(measuredW) + 14);
+      const clampedCenterX = Math.max(
+        pillW / 2 + 4,
+        Math.min(totalW - pillW / 2 - 4, midX)
+      );
+      pillRect.setAttribute("x", String(clampedCenterX - pillW / 2));
+      pillRect.setAttribute("width", String(pillW));
+      lbl.setAttribute("x", String(clampedCenterX));
 
       g.addEventListener("mouseenter", onSelect);
       g.addEventListener("click", onSelect);
-      svg.appendChild(g);
     }
 
     for (const tr of info.transitions) {
       const spanLen = tr.end - tr.start;
-      const h = Math.min(54, 24 + spanLen * 4.2);
+      const h = Math.min(56, 24 + spanLen * 4.2);
       drawArc(tr.start, tr.end, -1, h, "var(--accent)", false, tr.word, () => {
         showArcDetail(
-          `[Stage 2 คำมูลที่ชนะ] “${tr.prev}” → “${tr.word}” (ตำแหน่ง ${tr.start}..${tr.end})`,
+          `[Stage 2 Winning Basic Word] “${tr.prev}” → “${tr.word}” (pos ${tr.start}..${tr.end})`,
           `count=${tr.pairCount} / front_total=${tr.frontTotal} | step_score=${tr.stepScore.toLocaleString()}`
         );
       });
@@ -477,10 +494,10 @@
     for (const al of info.alignments) {
       if (!al.isMerged) continue;
       const spanLen = al.end - al.start;
-      const h = Math.min(92, 54 + spanLen * 4.5);
+      const h = Math.min(96, 56 + spanLen * 4.4);
       drawArc(al.start, al.end, -1, h, "var(--emerald-stroke)", false, al.compound, () => {
         showArcDetail(
-          `[Stage 3 รวมคำประสม] “${al.compound}” ← ${al.basics.join(" + ")}`,
+          `[Stage 3 Merged Compound] “${al.compound}” ← ${al.basics.join(" + ")}`,
           `merge_bonus=+${((al.basics.length - 1) * 1000000).toLocaleString()} | pair_cohesion=+${al.cohesion}`
         );
       });
@@ -500,8 +517,8 @@
       const h = 28 + lane * 20 + Math.min(18, (edge.end - edge.start) * 2.2);
       drawArc(edge.start, edge.end, 1, h, "var(--text-muted)", true, edge.word, () => {
         showArcDetail(
-          `[Stage 1 คำมูลคู่แข่งที่ถูกตัดออก] “${edge.word}” (ตำแหน่ง ${edge.start}..${edge.end})`,
-          "มีอยู่ใน Prefix Trie แต่แพ้คะแนนรวมเส้นทาง Viterbi Bi-Gram"
+          `[Stage 1 Rejected Basic Candidate] “${edge.word}” (pos ${edge.start}..${edge.end})`,
+          "Present in Prefix Trie, outscored by winning Viterbi Bi-Gram path"
         );
       });
     });
@@ -510,8 +527,8 @@
       const h = 58 + (idx % 2) * 22;
       drawArc(comp.start, comp.end, 1, h, "var(--amber-fg)", true, comp.word, () => {
         showArcDetail(
-          `[Stage 3 คำประสมซ้อนทับที่ไม่ถูกรวม] “${comp.word}” (${comp.basics.join("|")})`,
-          `แพ้คะแนน Contextual Compound DP (cohesion=${comp.cohesion})`
+          `[Stage 3 Unmerged Overlapping Compound] “${comp.word}” (${comp.basics.join("|")})`,
+          `Outscored by Contextual Compound DP (cohesion=${comp.cohesion})`
         );
       });
     });
@@ -519,13 +536,13 @@
     const firstMerged = info.alignments.find((a) => a.isMerged);
     if (firstMerged) {
       showArcDetail(
-        `ตัวอย่างในอนุประโยคนี้: รวมคำประสม “${firstMerged.compound}” จากคำมูล [${firstMerged.basics.join(" + ")}]`,
+        `Clause highlight: merged compound “${firstMerged.compound}” ← [${firstMerged.basics.join(" + ")}]`,
         `DP bonus=+${((firstMerged.basics.length - 1) * 1000000).toLocaleString()} · cohesion=+${firstMerged.cohesion}`
       );
     } else if (info.transitions.length > 0) {
       const t0 = info.transitions[0];
       showArcDetail(
-        `ตัวอย่างในอนุประโยคนี้: “${t0.prev}” → “${t0.word}”`,
+        `Clause highlight: transition “${t0.prev}” → “${t0.word}”`,
         `count=${t0.pairCount} / total=${t0.frontTotal} · score=${t0.stepScore.toLocaleString()}`
       );
     }
@@ -587,7 +604,7 @@
         `<div class="code-stage-head">` +
         `<span>${meta.title}</span>` +
         `<span class="copy-wrap">` +
-        `<button type="button" class="copy-button" command="--copy" commandfor="${codeId}">คัดลอกโค้ด</button>` +
+        `<button type="button" class="copy-button" command="--copy" commandfor="${codeId}">Copy Code</button>` +
         `<span class="tip" role="status"></span>` +
         `</span>` +
         `</div>` +
@@ -626,7 +643,7 @@
     const opts = { topK, addedWords, removedWords };
 
     document.getElementById("custom-dict-indicator").textContent =
-      `คำกำหนดเอง: +${addedWords.length} / -${removedWords.length}`;
+      `Custom Lexicon: +${addedWords.length} / -${removedWords.length}`;
 
     const t0 = performance.now();
     const res = engine.segment(text, opts);
@@ -640,7 +657,7 @@
 
     const pWords = document.createElement("span");
     pWords.className = "metric-pill";
-    pWords.innerHTML = `คำประสม <strong>${res.compound_tokens.length}</strong> · คำมูล <strong>${res.basic_tokens.length}</strong>`;
+    pWords.innerHTML = `Compounds: <strong>${res.compound_tokens.length}</strong> · Basic: <strong>${res.basic_tokens.length}</strong>`;
 
     const pOov = document.createElement("span");
     pOov.className = res.top1_oov > 0 ? "metric-pill warn" : "metric-pill ok";
@@ -654,7 +671,7 @@
         const sp = document.createElement("div");
         sp.className = "align-card is-space";
         sp.textContent = "␣";
-        sp.title = "เว้นวรรคระหว่างอนุประโยค";
+        sp.setAttribute("aria-label", "Space delimiter");
         alignFlow.appendChild(sp);
       }
       const inspect = engine.inspectChunk(sent.text, opts);
@@ -667,7 +684,7 @@
 
         const sub = document.createElement("div");
         sub.className = "align-sub";
-        sub.textContent = al.isMerged ? al.basics.join(" · ") : "คำมูล";
+        sub.textContent = al.isMerged ? al.basics.join(" · ") : "basic";
 
         card.append(top, sub);
         alignFlow.appendChild(card);
@@ -689,7 +706,7 @@
         b.type = "button";
         b.className = "clause-btn";
         b.setAttribute("aria-pressed", idx === selectedClauseIdx ? "true" : "false");
-        b.textContent = `อนุประโยค ${idx + 1}: “${sent.text.slice(0, 26)}${sent.text.length > 26 ? "…" : ""}”`;
+        b.textContent = `Clause ${idx + 1}: “${sent.text.slice(0, 26)}${sent.text.length > 26 ? "…" : ""}”`;
         b.addEventListener("click", () => {
           selectedClauseIdx = idx;
           runAllLiveViews();
@@ -738,16 +755,16 @@
       greedyListEl.appendChild(span);
     }
 
-    document.getElementById("tws-token-count").textContent = `${res.compound_tokens.length} คำ`;
-    document.getElementById("greedy-token-count").textContent = `${greedyRes.tokens.length} คำ`;
+    document.getElementById("tws-token-count").textContent = `${res.compound_tokens.length} tokens`;
+    document.getElementById("greedy-token-count").textContent = `${greedyRes.tokens.length} tokens`;
 
     const diffBadge = document.getElementById("battle-diff-badge");
     if (diffCount > 0) {
       diffBadge.className = "metric-pill ok";
-      diffBadge.textContent = `v2 แก้จุดกำกวมต่างจาก Longest-Match ${diffCount} ตำแหน่ง`;
+      diffBadge.textContent = `v2 resolved ${diffCount} boundary ${diffCount === 1 ? "difference" : "differences"} vs. Longest-Match`;
     } else {
       diffBadge.className = "metric-pill";
-      diffBadge.textContent = "ประโยคนี้ทั้งสองวิธีตัดตรงกัน";
+      diffBadge.textContent = "Identical boundaries on this input";
     }
 
     // Top-K Candidate Tables
@@ -767,18 +784,18 @@
       table.className = "cand-table";
       const cap = document.createElement("caption");
       cap.id = capId;
-      cap.textContent = `จัดอันดับ Top-${topK} เส้นทาง Viterbi Bi-Gram (อนุประโยคที่ ${sIdx + 1}: “${sent.text}”)`;
+      cap.textContent = `Top\u2011${topK} Viterbi Bi\u2011Gram Candidate Paths (Clause ${sIdx + 1}: “${sent.text}”)`;
       table.appendChild(cap);
 
       const thead = document.createElement("thead");
       thead.innerHTML =
         `<tr>` +
-        `<th scope="col">อันดับ</th>` +
-        `<th scope="col">ผลลัพธ์คำประสม</th>` +
-        `<th scope="col">ลำดับคำมูล (Basic Lattice)</th>` +
-        `<th scope="col">คะแนน Log-Score</th>` +
+        `<th scope="col">Rank</th>` +
+        `<th scope="col">Compound Output</th>` +
+        `<th scope="col">Basic Word Lattice</th>` +
+        `<th scope="col">Log-Score</th>` +
         `<th scope="col">OOV</th>` +
-        `<th scope="col">สอนโมเดลสด</th>` +
+        `<th scope="col">Online Teaching</th>` +
         `</tr>`;
       table.appendChild(thead);
 
@@ -793,14 +810,16 @@
 
         const th = document.createElement("th");
         th.scope = "row";
-        th.textContent = cIdx === 0 ? "#1 (ชนะ)" : `#${cIdx + 1}`;
+        th.textContent = cIdx === 0 ? "#1 (Winner)" : `#${cIdx + 1}`;
 
         const tdOut = document.createElement("td");
-        tdOut.style.fontFamily = "var(--font-tech-mono)";
+        tdOut.className = "seq-cell";
+        tdOut.lang = "th";
         tdOut.textContent = cand.output;
 
         const tdBas = document.createElement("td");
-        tdBas.style.fontFamily = "var(--font-tech-mono)";
+        tdBas.className = "seq-cell";
+        tdBas.lang = "th";
         tdBas.textContent = cand.basic.join(" · ");
 
         const pct =
@@ -811,7 +830,7 @@
         tdScore.innerHTML =
           `<div class="score-meter">` +
           `<div class="score-bar-bg"><div class="score-bar-fg" style="inline-size:${pct}%"></div></div>` +
-          `<span style="font-family:var(--font-tech-mono);">${cand.score.toLocaleString()}</span>` +
+          `<span style="font-family:var(--font-mono);">${cand.score.toLocaleString()}</span>` +
           `</div>`;
 
         const tdOov = document.createElement("td");
@@ -821,7 +840,7 @@
         const vBtn = document.createElement("button");
         vBtn.type = "button";
         vBtn.className = "btn btn-sm";
-        vBtn.textContent = "โหวตสอนคู่นี้ (+15)";
+        vBtn.textContent = "Teach Path (+15)";
         vBtn.disabled = cand.basic.length < 2;
         vBtn.addEventListener("click", () => {
           engine.learnFeedbackInPlace(cand.basic, 15);
@@ -946,9 +965,10 @@
 
     const uCard = document.createElement("div");
     uCard.className = "battle-card";
-    uCard.innerHTML = `<div class="battle-head"><h3>คำมูล (Unbreakable: ${built.unbreakable.length})</h3></div>`;
+    uCard.innerHTML = `<div class="battle-head"><h3>Unbreakable Basic Words (${built.unbreakable.length})</h3></div>`;
     const uList = document.createElement("div");
     uList.className = "tok-list";
+    uList.lang = "th";
     for (const w of built.unbreakable) {
       const s = document.createElement("span");
       s.className = "btok";
@@ -959,13 +979,14 @@
 
     const bCard = document.createElement("div");
     bCard.className = "battle-card tws-card";
-    bCard.innerHTML = `<div class="battle-head"><h3>กฎคำประสม (Breakable: ${built.breakable.length})</h3></div>`;
+    bCard.innerHTML = `<div class="battle-head"><h3>Breakable Compound Rules (${built.breakable.length})</h3></div>`;
     const bList = document.createElement("div");
     bList.className = "tok-list";
+    bList.lang = "th";
     for (const rule of built.breakable) {
       const s = document.createElement("span");
       s.className = "btok diff-win";
-      s.style.fontFamily = "var(--font-tech-mono)";
+      s.style.fontFamily = "var(--font-mono)";
       s.style.fontSize = "0.83rem";
       s.textContent = rule;
       bList.appendChild(s);
@@ -1056,15 +1077,15 @@
     const cBefore = document.createElement("div");
     cBefore.className = "battle-card";
     cBefore.innerHTML =
-      `<div class="battle-head"><h3>ก่อนฝึกสอน (Base Model)</h3><span class="metric-pill">OOV: ${beforeProbe.top1_oov}</span></div>` +
-      `<code class="pipe-code"></code>`;
+      `<div class="battle-head"><h3>Before Training (Base Model)</h3><span class="metric-pill">OOV: ${beforeProbe.top1_oov}</span></div>` +
+      `<code class="pipe-code" lang="th"></code>`;
     cBefore.querySelector("code").textContent = beforeProbe.output;
 
     const cAfter = document.createElement("div");
     cAfter.className = "battle-card tws-card";
     cAfter.innerHTML =
-      `<div class="battle-head"><h3>หลังฝึกสอน Corpus (+${newWords.length} คำใหม่)</h3><span class="metric-pill ok">OOV: ${afterProbe.top1_oov}</span></div>` +
-      `<code class="pipe-code"></code>`;
+      `<div class="battle-head"><h3>After Corpus Training (+${newWords.length} new words)</h3><span class="metric-pill ok">OOV: ${afterProbe.top1_oov}</span></div>` +
+      `<code class="pipe-code" lang="th"></code>`;
     cAfter.querySelector("code").textContent = afterProbe.output;
 
     grid.append(cBefore, cAfter);
@@ -1077,19 +1098,19 @@
     wrap.setAttribute("aria-labelledby", "eval-cap");
     wrap.innerHTML =
       `<table class="eval-table">` +
-      `<caption id="eval-cap">ผลประเมินความแม่นยำ Exact Character-Span บน Corpus ${lines.length} ประโยค</caption>` +
+      `<caption id="eval-cap">Exact Character-Span Accuracy across ${lines.length} Corpus Sentences</caption>` +
       `<thead><tr>` +
-      `<th scope="col">โมเดล</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-Score</th><th scope="col">Correct / Pred / Gold Spans</th>` +
+      `<th scope="col">Model</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-Score</th><th scope="col">Spans (Hit / Pred / Gold)</th>` +
       `</tr></thead>` +
       `<tbody>` +
       `<tr><th scope="row">Base Practical Model</th><td>${fmtPct(baseM.p)}</td><td>${fmtPct(baseM.r)}</td><td><strong>${fmtPct(baseM.f1)}</strong></td><td>${baseEv.correct_spans} / ${baseEv.pred_spans} / ${baseEv.gold_spans}</td></tr>` +
-      `<tr><th scope="row">หลังฝึกสอน Corpus (+Increment ${inc})</th><td>${fmtPct(afterM.p)}</td><td>${fmtPct(afterM.r)}</td><td><strong>${fmtPct(afterM.f1)}</strong></td><td>${afterEv.correct_spans} / ${afterEv.pred_spans} / ${afterEv.gold_spans}</td></tr>` +
+      `<tr><th scope="row">Trained Model (+Increment ${inc})</th><td>${fmtPct(afterM.p)}</td><td>${fmtPct(afterM.r)}</td><td><strong>${fmtPct(afterM.f1)}</strong></td><td>${afterEv.correct_spans} / ${afterEv.pred_spans} / ${afterEv.gold_spans}</td></tr>` +
       `</tbody></table>`;
     area.appendChild(wrap);
 
     globalThis.__latestTrainedPairRows = pairRows;
     document.getElementById("trainer-summary-pill").textContent =
-      `เรียนรู้คำใหม่ +${newWords.length} คำ · รวม ${pairRows.length.toLocaleString()} คู่คำ`;
+      `Learned +${newWords.length} new words · ${pairRows.length.toLocaleString()} total Bi-Grams`;
   }
 
   document.getElementById("btn-run-train-eval").addEventListener("click", runCorpusTrainerAndEval);
