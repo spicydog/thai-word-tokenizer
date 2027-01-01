@@ -199,18 +199,11 @@ label code {
   text-decoration: none;
 }
 
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
+.brand-logo {
+  display: block;
   inline-size: 2rem;
   block-size: 2rem;
-  border-radius: var(--radius-btn);
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  flex-shrink: 0;
 }
 
 .brand-text {

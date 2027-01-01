@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="demo/logo.svg" alt="Thai Word Segmentation Logo — The Viterbi Lattice Bridge" width="72" height="72">
+</p>
+
 # Thai Word Segmentation (TWS v2.0)
 
 [![5-Language Conformance CI](https://github.com/spicydog/thai-word-segmentation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spicydog/thai-word-segmentation/actions/workflows/ci.yml)
