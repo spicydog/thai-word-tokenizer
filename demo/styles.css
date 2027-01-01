@@ -591,6 +591,13 @@ textarea {
   resize: vertical;
 }
 
+textarea:not(#corpus-input) {
+  field-sizing: content;
+  min-block-size: 4.6rem;
+  max-block-size: 18rem;
+  overflow-y: hidden;
+}
+
 textarea#input-text {
   font-size: 1.04rem;
   line-height: 1.68;
@@ -966,13 +973,15 @@ a:focus-visible {
 }
 
 .dag-scroller {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow: clip;
   padding-block: 0.35rem;
   border-radius: var(--radius-btn);
   background: var(--surface);
   border: 1px solid var(--border);
+}
+
+.dag-scroller.is-scrollable-x {
+  overflow-x: auto;
 }
 
 .dag-svg {
@@ -1106,22 +1115,20 @@ a:focus-visible {
   overflow-wrap: break-word;
 }
 
-/* Accessible Single-Row Tablist */
+/* Accessible Wrapping Tablist (no horizontal scroll trap) */
 .tablist {
   display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  flex-wrap: wrap;
+  overflow: clip;
   border-block-end: 1px solid var(--border);
   background: var(--surface-elev);
   border-radius: var(--radius-inner) var(--radius-inner) 0 0;
   border-inline: 1px solid var(--border);
   border-block-start: 1px solid var(--border);
-  scroll-snap-type: inline proximity;
 }
 
 [role="tab"] {
   flex: none;
-  scroll-snap-align: start;
   position: relative;
   appearance: none;
   background: transparent;
@@ -1204,13 +1211,22 @@ a:focus-visible {
 .code-stage pre {
   margin: 0;
   padding: 0.85rem 0.95rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  overflow: clip;
   max-inline-size: 100%;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   line-height: 1.56;
   color: var(--code-fg);
+}
+
+.code-stage pre.is-scrollable-x {
+  overflow-x: auto;
+}
+
+.code-stage pre.json-preview-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: clip;
 }
 
 .code-stage .copy-button {
@@ -1281,10 +1297,9 @@ a:focus-visible {
   }
 }
 
-/* Responsive Container-Query Data Tables */
+/* Responsive Container-Query Data Tables (zero internal scroll trap) */
 .table-wrapper {
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: clip;
   max-inline-size: 100%;
   container-type: inline-size;
   border: 1px solid var(--border);
@@ -1305,13 +1320,10 @@ caption {
   font-weight: 700;
   background: var(--surface-elev);
   border-block-end: 1px solid var(--border);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 thead {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
   background: var(--surface-elev);
 }
 
@@ -1329,8 +1341,6 @@ thead th {
 }
 
 tbody th {
-  position: sticky;
-  inset-inline-start: 0;
   background: var(--surface);
   font-weight: 700;
   white-space: nowrap;
@@ -1364,23 +1374,24 @@ td.seq-cell {
   border-radius: 999px;
 }
 
-@container (width < 660px) {
-  table,
-  caption,
-  thead,
-  tbody,
-  tr,
-  th,
-  td {
+/* 6-column candidate table stacks cleanly below 780px container width */
+@container (width < 780px) {
+  table.cand-table,
+  table.cand-table caption,
+  table.cand-table thead,
+  table.cand-table tbody,
+  table.cand-table tr,
+  table.cand-table th,
+  table.cand-table td {
     display: block;
     inline-size: 100%;
   }
 
-  thead {
+  table.cand-table thead {
     display: none;
   }
 
-  tr {
+  table.cand-table tr {
     margin: 0.6rem;
     inline-size: calc(100% - 1.2rem);
     border: 1px solid var(--border);
@@ -1389,23 +1400,22 @@ td.seq-cell {
     background: var(--surface);
   }
 
-  tbody th {
-    position: static;
+  table.cand-table tbody th {
     background: var(--surface-elev);
     padding: 0.48rem 0.78rem;
     white-space: normal;
   }
 
-  td {
+  table.cand-table td {
     padding: 0.45rem 0.78rem;
     overflow-wrap: break-word;
   }
 
-  td.seq-cell {
+  table.cand-table td.seq-cell {
     overflow-wrap: anywhere;
   }
 
-  tr td:last-child {
+  table.cand-table tr td:last-child {
     border-block-end: 0;
   }
 
@@ -1443,6 +1453,53 @@ td.seq-cell {
   table.cand-table td:nth-child(4)::before { content: var(--c4); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; }
   table.cand-table td:nth-child(5)::before { content: var(--c5); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; }
   table.cand-table td:nth-child(6)::before { content: var(--c6); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; }
+}
+
+/* 5-column evaluation table stacks cleanly below 700px container width */
+@container (width < 700px) {
+  table.eval-table,
+  table.eval-table caption,
+  table.eval-table thead,
+  table.eval-table tbody,
+  table.eval-table tr,
+  table.eval-table th,
+  table.eval-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  table.eval-table thead {
+    display: none;
+  }
+
+  table.eval-table tr {
+    margin: 0.6rem;
+    inline-size: calc(100% - 1.2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+    overflow: clip;
+    background: var(--surface);
+  }
+
+  table.eval-table tbody th {
+    background: var(--surface-elev);
+    padding: 0.48rem 0.78rem;
+    white-space: normal;
+  }
+
+  table.eval-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.78rem;
+    overflow-wrap: break-word;
+  }
+
+  table.eval-table tr td:last-child {
+    border-block-end: 0;
+  }
 
   table.eval-table {
     --e2: "Precision";
@@ -1451,19 +1508,63 @@ td.seq-cell {
     --e5: "Spans (Hit / Pred / Gold)";
   }
 
-  table.eval-table td,
+  table.eval-table td:nth-child(2)::before { content: var(--e2); font-weight: 700; color: var(--text-muted); }
+  table.eval-table td:nth-child(3)::before { content: var(--e3); font-weight: 700; color: var(--text-muted); }
+  table.eval-table td:nth-child(4)::before { content: var(--e4); font-weight: 700; color: var(--text-muted); }
+  table.eval-table td:nth-child(5)::before { content: var(--e5); font-weight: 700; color: var(--text-muted); }
+}
+
+table.thesis-data-table th,
+table.thesis-data-table td {
+  padding-inline: 0.62rem;
+  white-space: normal;
+}
+
+/* 4-column compact thesis table stays tabular on desktop (550px col) and stacks below 480px */
+@container (width < 480px) {
+  table.thesis-data-table,
+  table.thesis-data-table caption,
+  table.thesis-data-table thead,
+  table.thesis-data-table tbody,
+  table.thesis-data-table tr,
+  table.thesis-data-table th,
+  table.thesis-data-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  table.thesis-data-table thead {
+    display: none;
+  }
+
+  table.thesis-data-table tr {
+    margin: 0.6rem;
+    inline-size: calc(100% - 1.2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+    overflow: clip;
+    background: var(--surface);
+  }
+
+  table.thesis-data-table tbody th {
+    background: var(--surface-elev);
+    padding: 0.48rem 0.78rem;
+    white-space: normal;
+  }
+
   table.thesis-data-table td {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    padding: 0.45rem 0.78rem;
+    overflow-wrap: break-word;
   }
 
-  table.eval-table td:nth-child(2)::before { content: var(--e2); font-weight: 700; color: var(--text-muted); }
-  table.eval-table td:nth-child(3)::before { content: var(--e3); font-weight: 700; color: var(--text-muted); }
-  table.eval-table td:nth-child(4)::before { content: var(--e4); font-weight: 700; color: var(--text-muted); }
-  table.eval-table td:nth-child(5)::before { content: var(--e5); font-weight: 700; color: var(--text-muted); }
+  table.thesis-data-table tr td:last-child {
+    border-block-end: 0;
+  }
 
   table.thesis-data-table {
     --t2: "Precision (%)";
