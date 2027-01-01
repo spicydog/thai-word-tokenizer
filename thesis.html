@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="01">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const p = new URLSearchParams(location.search).get("theme");
+      const saved = (p ? p.padStart(2, "0") : null) || localStorage.getItem("tws_v2_theme") || "01";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.querySelector('meta[name="color-scheme"]').content =
+        Number(saved) >= 11 ? "dark" : "light";
+    } catch (_) {}
+  </script>
+  <title>วิทยานิพนธ์ ป.โท มจธ. &amp; งานวิจัย IEEE JCSSE 2016 — Thai Word Tokenizer v2.0</title>
+  <meta name="description" content="รายละเอียดงานวิจัยฉบับเต็ม: การตัดคำภาษาไทยโดยใช้เหมืองข้อมูลของข้อความ (Platform for Thai Word Segmentation Using Text Mining) วิทยานิพนธ์ ป.โท มจธ. และบทความ IEEE JCSSE 2016 โดย เกรียงไกร เชาว์นิธิ และ ผศ. ดร.สันติธรรม พรหมอ่อน">
+  <link rel="stylesheet" href="demo/themes.css">
+  <link rel="stylesheet" href="demo/styles.css">
+</head>
+<body>
+  <!-- Shared Single-Row Adaptive Top Navigation -->
+  <header class="topbar" id="site-header">
+    <div class="topbar-inner" id="topbar-inner">
+      <a class="brand" href="index.html" data-carry-theme>
+        <span class="brand-mark">TWS</span>
+        <span class="brand-text">
+          <span class="brand-name">Thai Word Tokenizer</span>
+          <span class="brand-ver">v2.0</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="เมนูหลัก">
+        <button
+          class="menu-button"
+          id="btn-site-menu"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+          aria-label="เมนูนำทาง"
+        >
+          <span aria-hidden="true">☰</span>
+          <span>เมนู</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html" data-carry-theme>← กลับหน้าทดลองตัดคำสด (Demo)</a></li>
+          <li><a href="#overview" aria-current="page">ข้อมูลวิทยานิพนธ์</a></li>
+          <li><a href="#methodology">สถาปัตยกรรม 3 ขั้นตอน</a></li>
+          <li><a href="#benchmarks">ผลการทดลอง 5 ล้านคำ</a></li>
+          <li><a href="#citation">ดาวน์โหลด &amp; อ้างอิง</a></li>
+        </ul>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="theme-btn" data-open-theme-gallery aria-label="เปิดหน้าต่างคัดเลือกธีม 20 แบบ">
+          <span aria-hidden="true">🎨</span>
+          <span class="theme-label-text">ธีม</span>
+          <span id="nav-theme-badge">#01</span>
+        </button>
+        <a class="cite-badge" href="https://github.com/spicydog/thai-word-tokenizer" target="_blank" rel="noopener">★ GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <!-- 20-Theme Quick Audition Bar -->
+    <div class="theme-audition-bar" role="region" aria-label="แถบทดลองเปลี่ยนธีม 20 แบบ">
+      <div class="audition-left">
+        <span class="audition-tag">🎨 20 Themes</span>
+        <select id="theme-quick-select" aria-label="เลือกธีมจาก 20 แบบ"></select>
+        <span class="audition-desc" id="audition-theme-desc"></span>
+      </div>
+      <div class="audition-right">
+        <button type="button" class="btn btn-sm" id="btn-prev-theme">◀ ก่อนหน้า</button>
+        <button type="button" class="btn btn-sm" id="btn-next-theme">ถัดไป ▶</button>
+        <button type="button" class="btn btn-sm btn-primary" data-open-theme-gallery>▦ ดูเทียบครบ 20 ธีม</button>
+      </div>
+    </div>
+
+    <!-- Thesis Hero Header -->
+    <section class="thesis-hero" id="overview">
+      <div class="toolbar-row" style="margin-block: 0 0.85rem;">
+        <a class="btn" href="index.html" data-carry-theme>← กลับไปหน้าทดลองตัดคำสด (Live Demo)</a>
+        <div class="toolbar-group">
+          <span class="metric-pill ok">วท.ม. วิศวกรรมคอมพิวเตอร์ มจธ. (ปีการศึกษา 2558)</span>
+          <span class="metric-pill">IEEE JCSSE 2016 · DOI: 10.1109/JCSSE.2016.7561298</span>
+        </div>
+      </div>
+
+      <div class="eyebrow">MASTER OF SCIENCE THESIS · KMUTT &amp; IEEE INTERNATIONAL CONFERENCE</div>
+      <h1 style="font-size: clamp(1.45rem, 1.1rem + 1.8vw, 2.2rem); margin-block-end: 0.25rem;">
+        การตัดคำภาษาไทยโดยใช้เหมืองข้อมูลของข้อความ
+      </h1>
+      <p style="font-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.2rem); font-style: italic; font-weight: 600; color: var(--accent); margin-block: 0 1rem;">
+        Platform for Thai Word Segmentation Using Text Mining
+      </p>
+
+      <div class="author-cards">
+        <div class="author-box">
+          <span class="author-role">ผู้วิจัยและผู้พัฒนาซอร์สโค้ด (Author)</span>
+          <strong>นายเกรียงไกร เชาว์นิธิ (Kriangkrai Chaonithi)</strong>
+          <span>วิทยาศาสตรมหาบัณฑิต สาขาวิชาวิศวกรรมคอมพิวเตอร์ มจธ. (<code>@spicydog</code>)</span>
+        </div>
+        <div class="author-box">
+          <span class="author-role">อาจารย์ที่ปรึกษาวิทยานิพนธ์ (Thesis Advisor &amp; Co-Author)</span>
+          <strong>ผศ. ดร.สันติธรรม พรหมอ่อน (Asst. Prof. Dr. Santitham Prom-on)</strong>
+          <span>ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์ มจธ. (KMUTT)</span>
+        </div>
+      </div>
+
+      <p class="hint" style="margin-block: 0.2rem 1.1rem; font-size: 0.85rem;">
+        คณะกรรมการสอบวิทยานิพนธ์: ดร.วุฒิชัย อัมพรอร่ามเวทย์ (ประธานกรรมการ), ผศ. ดร.สันติธรรม พรหมอ่อน, ผศ. ดร.ณัฐนันท์ ฟาคันเดส, ผศ. ดร.สุธาทิพย์ มณีวงศ์วัฒนา และ ดร.เฉลิมทรัพย์ สังขวิจิตร · ห้องปฏิบัติการวิจัยวิศวกรรมคอมพิวเตอร์ประยุกต์ (CAST Lab — รศ. ดร.ทิพาอร อัชฌากุล) มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี
+      </p>
+
+      <div class="toolbar-group" style="margin-block-end: 1.25rem;">
+        <a class="btn btn-primary" href="docs/thesis.pdf" target="_blank" rel="noopener">📄 เปิดอ่านเล่มวิทยานิพนธ์ฉบับเต็ม (PDF · 39 หน้า)</a>
+        <button type="button" class="btn" data-open-poster>🔍 ซูมอ่านโปสเตอร์งานวิจัยเต็มจอ</button>
+        <a class="btn" href="https://doi.org/10.1109/JCSSE.2016.7561298" target="_blank" rel="noopener">🏛️ บทความบน IEEE Xplore</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value"><span>97.63%</span><span class="kpi-tag">InterBEST 5M</span></div>
+          <div class="kpi-label">ค่าเฉลี่ย F-Measure บนคลังมาตรฐาน NECTEC InterBEST 2009 จำนวน 5,036,228 คำ (4 ประเภทเอกสาร)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value"><span>98.54%</span><span class="kpi-tag">Social Media</span></div>
+          <div class="kpi-label">ค่า F-Measure บนคลังข้อความโซเชียลมีเดียภาษาไทย (Twitter) ที่เต็มไปด้วยศัพท์ใหม่และภาษาพูด</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value"><span>~47%</span><span class="kpi-tag">Search Reduction</span></div>
+          <div class="kpi-label">ลดจำนวนเส้นทางแตกกิ่งในกราฟค้นหาคำด้วยการแยกพจนานุกรมออกเป็นคำมูลและคำประสม 2 ระดับ</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value"><span>5 ภาษา</span><span class="kpi-tag">v2.0 Open-Source</span></div>
+          <div class="kpi-label">ต่อยอดสู่ไลบรารีเปิดแบบ Zero External Dependencies (PHP, Rust, Go, Vanilla JS, Python)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Research Content + Poster -->
+    <section class="section-block" id="methodology">
+      <div class="thesis-grid">
+        <div>
+          <div class="section-head">
+            <div>
+              <h2>บทคัดย่อ &amp; สถาปัตยกรรมการตัดคำ 3 ขั้นตอน (Methodology)</h2>
+              <p class="section-sub">แนวคิดหลักที่แก้ทั้งปัญหาคำกำกวมซ้อนทับ (Ambiguity) และปัญหาคำนอกพจนานุกรม (Out-of-Vocabulary)</p>
+            </div>
+          </div>
+
+          <p style="font-size: 0.92rem; margin-block-start: 0;">
+            ภาษาไทยเป็นภาษาที่เขียนต่อเนื่องโดยไม่มีเครื่องหมายเว้นวรรคคั่นระหว่างคำ ทำให้อัลกอริทึมตัดคำแบบพจนานุกรมดั้งเดิม (เช่น Greedy Longest-Match) มักตัดผิดพลาดเมื่อตัวอักษรสามารถประกอบกันเป็นคำได้หลายแบบตามบริบท เช่น <code>ทำงานมาปีกว่าแล้ว</code> (<code>ปี|กว่า</code> vs <code>ปีก|ว่า</code>) หรือคำพ้องรูปอย่าง <code>น้องตากลมเดินตากลม</code> รวมถึงเมื่อมีคำศัพท์เกิดใหม่บนโลกออนไลน์ที่ไม่อยู่ในพจนานุกรม
+          </p>
+
+          <div class="thesis-pillars">
+            <div class="pillar-item">
+              <span class="pillar-num">01</span>
+              <div>
+                <strong class="pillar-title">การจัดโครงสร้างพจนานุกรมใหม่เป็น 2 ระดับ (Dictionary Reconstruction)</strong>
+                <p>คัดแยกคลังคำหลักออกเป็น <strong>พจนานุกรมคำมูล (Basic / Unbreakable Words)</strong> สำหรับใช้สร้างกราฟค้นหาระดับต้น และ <strong>พจนานุกรมคำประสม (Compound / Breakable Rules)</strong> สำหรับรวมคำในขั้นตอนท้าย ช่วยลดความซับซ้อนของการค้นหาเส้นทางทั้งหมด (Exhaustive Word Matching) ลงเกือบครึ่งหนึ่งโดยไม่สูญเสียคำประสมที่มีความหมายเฉพาะตัว</p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <span class="pillar-num">02</span>
+              <div>
+                <strong class="pillar-title">การคัดเลือกทางเลือกด้วยสถิติความถี่คู่คำ (Bi-Gram Candidate Selection)</strong>
+                <p>ประยุกต์ใช้เหมืองข้อมูลข้อความสกัดตารางความถี่การเกิดร่วมกันของคู่คำมูลติดกัน (Word Pair Frequency) คำนวณความน่าจะเป็นแบบปรับเรียบ Laplace ในปริภูมิ Log-Probability เพื่อค้นหาลำดับคำมูล Top-K ที่สอดคล้องกับบริบทแวดล้อมมากที่สุด</p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <span class="pillar-num">03</span>
+              <div>
+                <strong class="pillar-title">การรวมคำประสมตามบริบท &amp; การเรียนรู้แบบ Crowdsourcing</strong>
+                <p>นำลำดับคำมูลที่ชนะมาผ่านการรวมเป็นคำประสมตามความเหนียวแน่นของคู่คำ (Contextual Compound Merging) และเปิดให้ผู้ใช้ร่วมโหวตหรือส่งข้อความฝึกสอนเพื่อปรับปรุงน้ำหนักความถี่คู่คำและเพิ่มคำศัพท์ใหม่เข้าสู่ระบบได้อย่างต่อเนื่อง</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="alignment-stage" style="margin-block-end: 0;">
+            <strong class="stage-title" style="display: block; margin-block-end: 0.45rem;">การยกระดับจากต้นแบบวิทยานิพนธ์ (2015) สู่เอนจิน v2.0 Open-Source (2027)</strong>
+            <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted);">
+              ในรุ่น <strong>v2.0</strong> เราได้เปลี่ยนขั้นตอน Exhaustive Backtracking เดิมให้เป็นอัลกอริทึม <strong>Dynamic Programming (Prefix-Trie Character DAG + Top-K Viterbi Lattice + Contextual Compound DP)</strong> ที่ทำงานในเวลาเชิงเส้น <code>O(L · K)</code> ปรับปรุงตัวกันพยัญชนะถูกดูดเข้าคำนอกพจนานุกรม (OOV Boundary Protection) ปรับจูนชุดข้อมูล Practical Thai 42,621 คำ และเขียนซอร์สโค้ดใหม่จากศูนย์แบบ <strong>Zero External Dependencies</strong> พร้อมกันครบ 5 ภาษา
+            </p>
+          </div>
+        </div>
+
+        <!-- Poster Column -->
+        <aside aria-label="โปสเตอร์นำเสนองานวิจัย">
+          <div class="poster-card">
+            <button
+              type="button"
+              class="poster-preview-btn"
+              data-open-poster
+              aria-label="คลิกเพื่อขยายดูโปสเตอร์งานวิจัยขนาดเต็มหน้าจอ"
+            >
+              <img
+                src="docs/ecti_poster.jpg"
+                alt="โปสเตอร์งานวิจัย Thai Word Segmentation with Crowdsourcing Platform โดย Kriangkrai Chaonithi และ Asst. Prof. Dr. Santitham Prom-on มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี"
+                width="1280"
+                height="1810"
+                class="poster-img"
+              >
+              <span class="poster-zoom-pill">🔍 คลิกเพื่อซูมอ่านโปสเตอร์ขนาดเต็ม</span>
+            </button>
+            <div class="poster-caption">
+              <strong>โปสเตอร์งานวิจัยต้นฉบับ (CPE KMUTT / CAST Lab)</strong>
+              <p>สรุปแผนภาพสถาปัตยกรรม Dictionary Reconstruction, ตัวอย่างการแก้คำกำกวม และกราฟเปรียบเทียบผลบน InterBEST 4 หมวดหมู่</p>
+              <div class="toolbar-group">
+                <a href="docs/ecti_poster.jpg" target="_blank" rel="noopener">เปิดไฟล์ภาพ JPG</a>
+                <span>·</span>
+                <a href="docs/thesis.pdf" target="_blank" rel="noopener">เปิดไฟล์เล่ม PDF</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Full Experimental Results Section -->
+    <section class="section-block" id="benchmarks">
+      <div class="section-head">
+        <div>
+          <h2>ผลการทดลองในวิทยานิพนธ์ (Experimental Results on 5.03M Words)</h2>
+          <p class="section-sub">ผลการประเมินความแม่นยำเทียบกับอัลกอริทึมอ้างอิงบนคลังข้อมูลมาตรฐาน NECTEC InterBEST 2009 และข้อมูล Social Media</p>
+        </div>
+      </div>
+
+      <div class="two-col" style="align-items: start;">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="interbest-cap">
+          <table class="thesis-data-table">
+            <caption id="interbest-cap">ตารางผลการทดลองบนคลัง NECTEC InterBEST 2009 (5,036,228 คำ) และ Twitter</caption>
+            <thead>
+              <tr>
+                <th scope="col">หมวดหมู่ข้อมูล (Corpus Genre)</th>
+                <th scope="col">Precision (%)</th>
+                <th scope="col">Recall (%)</th>
+                <th scope="col">F-Measure (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Article (บทความวิชาการ/ทั่วไป)</th>
+                <td>97.90</td>
+                <td>97.80</td>
+                <td><strong>97.85</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Encyclopedia (สารานุกรม)</th>
+                <td>97.39</td>
+                <td>97.94</td>
+                <td><strong>97.66</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">News (ข่าวหนังสือพิมพ์)</th>
+                <td>98.16</td>
+                <td>98.16</td>
+                <td><strong>98.13</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Novel (นวนิยาย)</th>
+                <td>96.64</td>
+                <td>96.89</td>
+                <td><strong>96.89</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">ค่าเฉลี่ยรวม InterBEST 2009</th>
+                <td><strong>97.52</strong></td>
+                <td><strong>97.70</strong></td>
+                <td><strong>97.63</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Social Network (Twitter ภาษาไทย)</th>
+                <td><strong>98.47</strong></td>
+                <td><strong>98.59</strong></td>
+                <td><strong>98.54</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alignment-stage" style="margin-block-end: 0;">
+          <h3 style="font-size: 0.98rem; margin-block-end: 0.75rem;">เปรียบเทียบค่าเฉลี่ย F-Measure กับระบบตัดคำอ้างอิง</h3>
+          <div class="bench-bars">
+            <div class="bench-row">
+              <strong class="bench-lang">TWS (Twitter)</strong>
+              <span class="bench-num">98.54% F1</span>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 98.54%;"></div></div>
+            </div>
+            <div class="bench-row">
+              <strong class="bench-lang">TWS (InterBEST)</strong>
+              <span class="bench-num">97.63% F1</span>
+              <div class="bench-track"><div class="bench-fill" style="inline-size: 97.63%;"></div></div>
+            </div>
+            <div class="bench-row">
+              <strong class="bench-lang">NECTEC TLex (CRF)</strong>
+              <span class="bench-num">95.24% F1</span>
+              <div class="bench-track"><div class="bench-fill bench-fill-muted" style="inline-size: 95.24%;"></div></div>
+            </div>
+            <div class="bench-row">
+              <strong class="bench-lang">GLR + N-Gram</strong>
+              <span class="bench-num">89.67% F1</span>
+              <div class="bench-track"><div class="bench-fill bench-fill-muted" style="inline-size: 89.67%;"></div></div>
+            </div>
+          </div>
+          <p class="hint" style="margin-block: 0.85rem 0;">
+            นอกจากนี้ ในรุ่นโอเพนซอร์ส v2.0 เรายังได้สร้างชุดทดสอบเปิด 10,600 คำ ครอบคลุม 8 หมวดหมู่ภาษาไทยยุคปัจจุบัน โดยเอนจินทั้ง 5 ภาษาทำค่า Boundary F1 ได้ <strong>94.54%</strong> และมีอัตราตัดคร่อมคำผิด (Crossing Error) เพียง <strong>0.11%</strong> (ต่ำกว่าวิธี Longest-Match ถึง 12 เท่า)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citation & Downloads Section -->
+    <section class="section-block" id="citation">
+      <div class="section-head">
+        <div>
+          <h2>เอกสารดาวน์โหลด &amp; การอ้างอิงทางวิชาการ (Academic Citation)</h2>
+          <p class="section-sub">หากนำซอร์สโค้ด อัลกอริทึม หรือชุดพจนานุกรม 2 ระดับไปใช้ในงานวิจัยหรือระบบงานจริง สามารถอ้างอิงบทความวิจัยและวิทยานิพนธ์ได้ดังนี้</p>
+        </div>
+      </div>
+
+      <div class="toolbar-group" style="margin-block-end: 1rem;">
+        <a class="btn btn-primary" href="docs/thesis.pdf" target="_blank" rel="noopener">📄 ดาวน์โหลดเล่มวิทยานิพนธ์ (thesis.pdf)</a>
+        <a class="btn" href="docs/ecti_poster.jpg" target="_blank" rel="noopener">🖼️ ดาวน์โหลดโปสเตอร์วิจัย (ecti_poster.jpg)</a>
+        <a class="btn" href="https://doi.org/10.1109/JCSSE.2016.7561298" target="_blank" rel="noopener">🏛️ IEEE Xplore (10.1109/JCSSE.2016.7561298)</a>
+        <a class="btn" href="index.html" data-carry-theme>⚡ กลับไปทดลองตัดคำสด</a>
+      </div>
+
+      <div class="two-col">
+        <div class="code-stage">
+          <div class="code-stage-head">
+            <span>BibTeX — IEEE JCSSE 2016 Conference Paper</span>
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" command="--copy" commandfor="bib-ieee">คัดลอก BibTeX</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="bib-ieee">@inproceedings{chaonithi2016tws,
+  author    = {Chaonithi, Kriangkrai and Prom-on, Santitham},
+  title     = {Platform for Thai Word Segmentation Using Text Mining},
+  booktitle = {2016 13th International Joint Conference on Computer Science and Software Engineering (JCSSE)},
+  year      = {2016},
+  publisher = {IEEE},
+  doi       = {10.1109/JCSSE.2016.7561298}
+}</code></pre>
+        </div>
+
+        <div class="code-stage">
+          <div class="code-stage-head">
+            <span>BibTeX — KMUTT Master's Thesis (2015)</span>
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" command="--copy" commandfor="bib-thesis">คัดลอก BibTeX</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="bib-thesis">@mastersthesis{chaonithi2015thesis,
+  author    = {Chaonithi, Kriangkrai},
+  title     = {Platform for Thai Word Segmentation Using Text Mining},
+  school    = {King Mongkut's University of Technology Thonburi (KMUTT)},
+  address   = {Bangkok, Thailand},
+  year      = {2015},
+  note      = {Advisor: Asst. Prof. Dr. Santitham Prom-on}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>Thai Word Tokenizer v2.0</strong> · <a href="index.html" data-carry-theme>← กลับหน้าทดลองตัดคำสด (Live Demo)</a> · <a href="https://github.com/spicydog/thai-word-tokenizer" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+      <div class="footer-sub">
+        Kriangkrai Chaonithi &amp; Asst. Prof. Dr. Santitham Prom-on · Department of Computer Engineering, KMUTT
+      </div>
+    </footer>
+  </main>
+
+  <!-- Full-Screen Light-Dismiss Modal Dialog for KMUTT Research Poster -->
+  <dialog id="poster-dialog" class="poster-dialog" closedby="any" aria-labelledby="poster-dialog-title">
+    <div class="poster-dialog-bar">
+      <strong id="poster-dialog-title">โปสเตอร์งานวิจัย: Thai Word Segmentation with Crowdsourcing Platform (KMUTT)</strong>
+      <div class="poster-dialog-actions">
+        <button type="button" class="btn btn-sm" id="btn-toggle-poster-zoom">🔍 ซูม 100% (อ่านตัวหนังสือชัด)</button>
+        <a class="btn btn-sm" href="docs/thesis.pdf" target="_blank" rel="noopener">📄 Thesis PDF</a>
+        <form method="dialog" style="margin: 0;">
+          <button type="submit" class="btn btn-sm btn-primary">✕ ปิดหน้าต่าง</button>
+        </form>
+      </div>
+    </div>
+    <div class="poster-dialog-body">
+      <img
+        src="docs/ecti_poster.jpg"
+        alt="โปสเตอร์งานวิจัยขนาดเต็ม Thai Word Segmentation with Crowdsourcing Platform โดย Kriangkrai Chaonithi และ Asst. Prof. Dr. Santitham Prom-on"
+        width="1280"
+        height="1810"
+        id="poster-dialog-img"
+        class="poster-dialog-img"
+      >
+    </div>
+  </dialog>
+
+  <!-- Shared 20-Theme Visual Swatch Gallery Modal -->
+  <dialog id="theme-gallery-dialog" class="theme-dialog" closedby="any" aria-labelledby="theme-dialog-title">
+    <div class="theme-dialog-head">
+      <div>
+        <strong id="theme-dialog-title">🎨 คัดเลือกธีมดีไซน์ทั้ง 20 แบบ (ใช้ร่วมกันทั้งหน้า Demo และหน้าวิทยานิพนธ์)</strong>
+      </div>
+      <form method="dialog" style="margin: 0;">
+        <button type="submit" class="btn btn-primary">✕ ปิดหน้าต่าง</button>
+      </form>
+    </div>
+    <div class="theme-dialog-body" id="theme-gallery-grid"></div>
+  </dialog>
+
+  <script src="demo/theme-picker.js"></script>
+  <script src="demo/app.js"></script>
+</body>
+</html>
